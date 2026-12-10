@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import HeaderBar from './components/HeaderBar';
-import TodayBanner from './components/TodayBanner';
-import KanbanBoard from './components/KanbanBoard';
+import LeftDockRail from './components/LeftDockRail';
+import SplitKanbanBoard from './components/SplitKanbanBoard';
+import ContextInspectorPane from './components/ContextInspectorPane';
 import QuickLeadModal from './components/QuickLeadModal';
-import JobDetailModal from './components/JobDetailModal';
 import EstimatorModal from './components/EstimatorModal';
 import SuperAdminModal from './components/SuperAdminModal';
 import {
@@ -18,11 +18,13 @@ export default function App() {
   const [db, setDb] = useState(() => loadDatabase());
   const [searchQuery, setSearchQuery] = useState('');
   const [todayFilter, setTodayFilter] = useState('all');
+  const [boardView, setBoardView] = useState('pipeline');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false);
   const [isSuperAdminOpen, setIsSuperAdminOpen] = useState(false);
-  const [selectedJobId, setSelectedJobId] = useState(null);
+  const [selectedJobId, setSelectedJobId] = useState(() => loadDatabase().jobs[0]?.id || null);
+  const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
 
   useEffect(() => {
@@ -120,6 +122,7 @@ export default function App() {
   };
 
   const handleCreateLead = (payload) => {
+    const newJobId = `job-${Date.now().toString().slice(-4)}`;
     setDb((prev) => {
       let customerId = payload.selectedCustomerId;
       let propertyId = payload.selectedPropertyId;
@@ -139,6 +142,10 @@ export default function App() {
           customerId,
           address: payload.address,
           nickname: 'Primary Property',
+          aerialImageUrl:
+            'https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=900&q=80',
+          roofSquares: 'TBD',
+          roofPitch: 'TBD',
         });
       } else if (!propertyId) {
         propertyId = `prop-${Date.now()}`;
@@ -147,6 +154,10 @@ export default function App() {
           customerId,
           address: payload.address,
           nickname: 'Additional Property',
+          aerialImageUrl:
+            'https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=900&q=80',
+          roofSquares: 'TBD',
+          roofPitch: 'TBD',
         });
       }
 
@@ -155,7 +166,7 @@ export default function App() {
       );
 
       const newJob = {
-        id: `job-${Date.now().toString().slice(-4)}`,
+        id: newJobId,
         customerId,
         propertyId,
         title: payload.job.title,
@@ -213,6 +224,8 @@ export default function App() {
         jobs: [newJob, ...prev.jobs],
       };
     });
+    setSelectedJobId(newJobId);
+    setIsInspectorOpen(true);
   };
 
   const handleCreateNewJobAtProperty = (customerId, propertyId) => {
@@ -258,51 +271,80 @@ export default function App() {
 
     setDb((prev) => ({ ...prev, jobs: [newJob, ...prev.jobs] }));
     setSelectedJobId(newJobId);
+    setIsInspectorOpen(true);
   };
 
-  const selectedJob = db.jobs.find((j) => j.id === selectedJobId);
+  const selectedJob = db.jobs.find((j) => j.id === selectedJobId) || db.jobs[0];
   const estimatorJob = db.jobs.find((j) => j.id === estimatorJobId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#070F1B] text-slate-100">
       <HeaderBar
         branding={db.branding}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        jobs={db.jobs}
+        todayFilter={todayFilter}
+        setTodayFilter={setTodayFilter}
         onOpenQuickLead={() => setIsQuickLeadOpen(true)}
         onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
         onExportBackup={() => exportDatabaseJson(db)}
         onResetDemo={() => {
           if (window.confirm('Reset sample Velox Exteriors demo data?')) {
-            setDb(resetDemoDatabase());
+            const fresh = resetDemoDatabase();
+            setDb(fresh);
+            setSelectedJobId(fresh.jobs[0]?.id || null);
           }
         }}
         isOnline={isOnline}
       />
 
-      <TodayBanner
-        jobs={db.jobs}
-        customers={db.customers}
-        properties={db.properties}
-        activeFilter={todayFilter}
-        setActiveFilter={setTodayFilter}
-        onSelectJob={(id) => setSelectedJobId(id)}
-        accentColor={db.branding.accentColor}
-      />
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        <LeftDockRail
+          boardView={boardView}
+          setBoardView={setBoardView}
+          jobs={db.jobs}
+          onOpenQuickLead={() => setIsQuickLeadOpen(true)}
+          accentColor={db.branding.accentColor}
+        />
 
-      <main className="flex-1">
-        <KanbanBoard
+        <SplitKanbanBoard
           jobs={filteredJobs}
           allJobs={db.jobs}
           customers={db.customers}
           properties={db.properties}
+          selectedJobId={selectedJob?.id}
           onSelectJob={(id) => setSelectedJobId(id)}
           onMoveStage={handleMoveStage}
           onToggleCardCheckbox={handleToggleCardCheckbox}
-          onOpenEstimator={(id) => setEstimatorJobId(id)}
+          boardView={boardView}
+          setBoardView={setBoardView}
+          isInspectorOpen={isInspectorOpen}
+          setIsInspectorOpen={setIsInspectorOpen}
           accentColor={db.branding.accentColor}
         />
-      </main>
+
+        {selectedJob && (
+          <ContextInspectorPane
+            job={selectedJob}
+            allJobs={db.jobs}
+            customer={db.customers.find((c) => c.id === selectedJob.customerId)}
+            property={db.properties.find((p) => p.id === selectedJob.propertyId)}
+            customerProperties={db.properties.filter(
+              (p) => p.customerId === selectedJob.customerId
+            )}
+            serviceTemplates={db.serviceTemplates}
+            isOpen={isInspectorOpen}
+            onClose={() => setIsInspectorOpen(false)}
+            onUpdateJob={handleUpdateJob}
+            onSelectJob={(id) => setSelectedJobId(id)}
+            onOpenEstimator={(id) => setEstimatorJobId(id)}
+            onCreateNewJobAtProperty={handleCreateNewJobAtProperty}
+            isOnline={isOnline}
+            branding={db.branding}
+          />
+        )}
+      </div>
 
       <QuickLeadModal
         isOpen={isQuickLeadOpen}
@@ -313,26 +355,6 @@ export default function App() {
         onCreateLead={handleCreateLead}
         accentColor={db.branding.accentColor}
       />
-
-      {selectedJob && (
-        <JobDetailModal
-          job={selectedJob}
-          allJobs={db.jobs}
-          customer={db.customers.find((c) => c.id === selectedJob.customerId)}
-          property={db.properties.find((p) => p.id === selectedJob.propertyId)}
-          customerProperties={db.properties.filter(
-            (p) => p.customerId === selectedJob.customerId
-          )}
-          serviceTemplates={db.serviceTemplates}
-          onClose={() => setSelectedJobId(null)}
-          onUpdateJob={handleUpdateJob}
-          onSelectJob={(id) => setSelectedJobId(id)}
-          onOpenEstimator={(id) => setEstimatorJobId(id)}
-          onCreateNewJobAtProperty={handleCreateNewJobAtProperty}
-          isOnline={isOnline}
-          branding={db.branding}
-        />
-      )}
 
       {estimatorJob && (
         <EstimatorModal

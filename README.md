@@ -1,15 +1,7 @@
-# JobForge CRM — Velox Exteriors Preview
+# JobForge CRM — Ocean Crest Split-Pane Workspace (v3)
 
-Mobile-first field & exterior contractor CRM built for **Velox Exteriors** with white-label Super-Admin controls and automatic Neatbooks Verification Tunnel payload queuing.
-
-## Quick Local Run
-```bash
-npm install
-npm run dev
-```
-
-## Deploy Live Preview to GitHub Pages
-1. Create a **Public** repository on GitHub (e.g., `jobforge`).
-2. Push all files from this folder to the `main` branch.
-3. In your GitHub repo, open **Settings -> Pages**, under **Build and deployment -> Source**, select **GitHub Actions**.
-4. GitHub will automatically run `.github/workflows/deploy.yml` and publish your shareable URL (`https://<your-username>.github.io/jobforge/`).
+Built for **Velox Exteriors** featuring the Ocean Crest dark-navy & seafoam-cyan split-pane workspace:
+- Left utility navigation rail + global search
+- Compact 9-stage Kanban pipeline board
+- Live right-side Context Inspector with satellite aerial roof preview, roofing photo checklist, property job history switcher, and 1-click Quote/Invoice builder
+- Automatic Neatbooks Verification Tunnel payload queuing on `Paid & Closed`

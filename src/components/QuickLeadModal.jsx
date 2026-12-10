@@ -69,30 +69,40 @@ export default function QuickLeadModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5" style={{ color: accentColor }} />
-            <h2 className="font-bold text-base text-slate-900">Quick Lead Capture (&lt;60s)</h2>
+    <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-[#0B1626] text-slate-100 rounded-2xl shadow-2xl border border-cyan-500/25 w-full max-w-lg max-h-[92vh] overflow-y-auto">
+        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-[#0B1626]/95 backdrop-blur-md z-10">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-950"
+              style={{ backgroundColor: accentColor }}
+            >
+              <Zap className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-extrabold text-sm sm:text-base text-white">
+                Quick Lead Capture
+              </h2>
+              <p className="text-[11px] text-slate-400">Log a phone or field inquiry in &lt;60s</p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-slate-100">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#070F1B] border border-slate-800">
             <button
               type="button"
               onClick={() => setMode('new_customer')}
-              className={`py-1.5 rounded-md text-xs font-semibold transition ${
+              className={`py-1.5 rounded-lg text-xs font-bold transition ${
                 mode === 'new_customer'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600'
+                  ? 'bg-[#00B4D8] text-slate-950'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               New Customer
@@ -100,13 +110,13 @@ export default function QuickLeadModal({
             <button
               type="button"
               onClick={() => setMode('existing_customer')}
-              className={`py-1.5 rounded-md text-xs font-semibold transition ${
+              className={`py-1.5 rounded-lg text-xs font-bold transition ${
                 mode === 'existing_customer'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600'
+                  ? 'bg-[#00B4D8] text-slate-950'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
-              Existing Customer / Property
+              Existing Customer
             </button>
           </div>
 
@@ -114,7 +124,7 @@ export default function QuickLeadModal({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     Customer Name *
                   </label>
                   <input
@@ -123,11 +133,11 @@ export default function QuickLeadModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Jordan Miller"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#00B4D8]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     Phone Number *
                   </label>
                   <input
@@ -136,13 +146,13 @@ export default function QuickLeadModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="(555) 123-4567"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#00B4D8]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-300 mb-1">
                   Property Street Address *
                 </label>
                 <input
@@ -151,19 +161,19 @@ export default function QuickLeadModal({
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="1240 Oak St, Lafayette, IN"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#00B4D8]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     Lead Source
                   </label>
                   <select
                     value={leadSource}
                     onChange={(e) => setLeadSource(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
                   >
                     {LEAD_SOURCES.map((src) => (
                       <option key={src} value={src}>
@@ -173,13 +183,13 @@ export default function QuickLeadModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     Client Type
                   </label>
                   <select
                     value={customerType}
                     onChange={(e) => setCustomerType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
                   >
                     {CUSTOMER_TYPES.map((ct) => (
                       <option key={ct} value={ct}>
@@ -193,7 +203,7 @@ export default function QuickLeadModal({
           ) : (
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-300 mb-1">
                   Select Customer *
                 </label>
                 <select
@@ -202,7 +212,7 @@ export default function QuickLeadModal({
                     setSelectedCustomerId(e.target.value);
                     setSelectedPropertyId('');
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
                 >
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -213,13 +223,13 @@ export default function QuickLeadModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-300 mb-1">
                   Property Address *
                 </label>
                 <select
                   value={selectedPropertyId || customerProps[0]?.id || 'new_prop'}
                   onChange={(e) => setSelectedPropertyId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
                 >
                   {customerProps.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -232,7 +242,7 @@ export default function QuickLeadModal({
 
               {(selectedPropertyId === 'new_prop' || customerProps.length === 0) && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     New Property Address *
                   </label>
                   <input
@@ -241,16 +251,16 @@ export default function QuickLeadModal({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="502 Walnut Ave, Lafayette, IN"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
                   />
                 </div>
               )}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-300 mb-1">
                 Job Title / Service Needed *
               </label>
               <input
@@ -259,17 +269,17 @@ export default function QuickLeadModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Full Roof Replacement"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-300 mb-1">
                 Contract / Warranty Template
               </label>
               <select
                 value={serviceTemplateId}
                 onChange={(e) => setServiceTemplateId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
               >
                 {serviceTemplates.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -282,38 +292,37 @@ export default function QuickLeadModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-300 mb-1">
                 Next Action
               </label>
               <input
                 type="text"
                 value={nextAction}
                 onChange={(e) => setNextAction(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-300 mb-1">
                 Due Date
               </label>
               <input
                 type="date"
                 value={nextActionDue}
                 onChange={(e) => setNextActionDue(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
               />
             </div>
           </div>
 
-          <div className="rounded-lg bg-slate-50 p-3 border border-slate-200 space-y-2">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+          <div className="rounded-xl bg-[#0F1E33] p-3 border border-slate-800 space-y-2">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isInsurance}
                 onChange={(e) => setIsInsurance(e.target.checked)}
-                className="rounded border-slate-300"
               />
-              <ShieldAlert className="w-4 h-4 text-purple-600" />
+              <ShieldAlert className="w-4 h-4 text-purple-400" />
               <span>Insurance Claim Involved</span>
             </label>
             {isInsurance && (
@@ -321,14 +330,14 @@ export default function QuickLeadModal({
                 type="text"
                 value={insuranceClaimNum}
                 onChange={(e) => setInsuranceClaimNum(e.target.value)}
-                placeholder="Claim # (optional — can add adjuster info inside job file)"
-                className="w-full px-3 py-1.5 rounded-md border border-slate-300 text-xs bg-white"
+                placeholder="Claim # (optional)"
+                className="w-full px-3 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-xs text-white"
               />
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-bold text-slate-300 mb-1">
               Quick Call / Site Note (Optional)
             </label>
             <textarea
@@ -336,7 +345,7 @@ export default function QuickLeadModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Steep front slope, dog in backyard, call after 4pm..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
             />
           </div>
 
@@ -344,13 +353,13 @@ export default function QuickLeadModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg text-xs font-bold text-white shadow-sm hover:opacity-95"
+              className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-950 shadow-md hover:brightness-110 transition"
               style={{ backgroundColor: accentColor }}
             >
               Save Lead to Pipeline
