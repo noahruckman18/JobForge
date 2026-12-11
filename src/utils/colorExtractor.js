@@ -1,7 +1,3 @@
-/**
- * Extracts dominant brand colors from an uploaded logo image Data URL
- * using an offscreen HTML5 Canvas, filtering out transparent and pure white pixels.
- */
 function rgbToHex(r, g, b) {
   return (
     '#' +
@@ -53,19 +49,16 @@ export function extractColorsFromLogo(dataUrl) {
           const b = data[i + 2];
           const a = data[i + 3];
 
-          // Skip transparent pixels
           if (a < 140) continue;
-          // Skip near-white background pixels
           if (r > 240 && g > 240 && b > 240) continue;
 
-          // Quantize into 24-step buckets for clean color clustering
           const qr = Math.round(r / 24) * 24;
           const qg = Math.round(g / 24) * 24;
           const qb = Math.round(b / 24) * 24;
           const key = `${qr},${qg},${qb}`;
 
           const sat = getSaturation(r, g, b);
-          const weight = 1 + sat * 3; // Favor vibrant brand accents over neutral grays
+          const weight = 1 + sat * 3;
 
           if (!buckets.has(key)) {
             buckets.set(key, { r: qr, g: qg, b: qb, count: 0, sat });

@@ -49,8 +49,6 @@ export const PHOTO_CHECKLIST_ITEMS = [
   { id: 'cleanup', label: 'Final Cleanup & Magnet Sweep' },
 ];
 
-// Default sample theme uses Velox Exteriors' Cheetah Gold (#FFA500), Crimson (#E10600),
-// and Obsidian Dark (#090B0E / #11141B / #181D27) without embedding the logo file yet.
 export const INITIAL_BRANDING = {
   platformName: 'JobForge',
   companyName: 'Velox Exteriors',

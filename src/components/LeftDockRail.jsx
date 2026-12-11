@@ -13,7 +13,7 @@ export default function LeftDockRail({
   jobs,
   branding,
   onOpenQuickLead,
-  onOpenSuperAdmin,
+  onOpenDeveloperInfo,
 }) {
   const activeCount = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed').length;
   const holdLostCount = jobs.filter((j) => Boolean(j.holdStatus)).length;
@@ -48,7 +48,7 @@ export default function LeftDockRail({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col items-center w-[72px] shrink-0 bg-theme-surface border-r border-white/10 py-4 gap-3 select-none">
+    <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-4 gap-3 select-none">
       <button
         onClick={onOpenQuickLead}
         title="New Lead (<60s)"
@@ -65,7 +65,7 @@ export default function LeftDockRail({
             key={item.id}
             onClick={() => setBoardView(item.id)}
             title={item.label}
-            className={`relative group w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
+            className={`relative group w-14 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
               active
                 ? 'bg-theme-card text-theme-accent ring-1 ring-theme-accent/50 shadow-inner'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-theme-card/60'
@@ -88,27 +88,25 @@ export default function LeftDockRail({
         );
       })}
 
-      {/* Bottom-Left Subtle Developer Signature Badge: NTB Development */}
+      {/* Bottom-Left Clickable NTB Development Signature Badge */}
       <button
-        onClick={onOpenSuperAdmin}
-        title={`Engineered by ${branding?.developerName || 'NTB Development'} — ${
-          branding?.developerTagline || 'Web & Software Engineering'
-        }`}
-        className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-1.5 group px-1.5 opacity-80 hover:opacity-100 transition"
+        onClick={onOpenDeveloperInfo}
+        title="About NTB Development & NTB Financial"
+        className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-1.5 group px-1.5 opacity-85 hover:opacity-100 transition cursor-pointer"
       >
-        <div className="w-8 h-8 rounded-lg overflow-hidden bg-theme-card border border-white/15 group-hover:border-theme-accent transition shadow-sm flex items-center justify-center">
+        <div className="w-9 h-9 rounded-xl overflow-hidden bg-theme-card border border-cyan-400/25 group-hover:border-[#00D2FF] group-hover:shadow-md group-hover:shadow-cyan-500/20 transition flex items-center justify-center">
           <img
             src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
-            alt={branding?.developerName || 'NTB Development'}
+            alt="NTB Development"
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="text-center leading-none">
-          <span className="block text-[8px] font-extrabold tracking-wider uppercase text-slate-400 group-hover:text-theme-accent transition">
+        <div className="text-center leading-tight">
+          <span className="block text-[9px] font-extrabold tracking-wide text-slate-200 group-hover:text-[#00D2FF] transition">
             NTB
           </span>
-          <span className="block text-[7px] font-semibold tracking-tight text-slate-500 group-hover:text-slate-300 mt-0.5">
-            DEV
+          <span className="block text-[8px] font-bold tracking-tight text-slate-400 group-hover:text-slate-200 transition">
+            Development
           </span>
         </div>
       </button>

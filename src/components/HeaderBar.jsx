@@ -45,7 +45,6 @@ export default function HeaderBar({
   return (
     <header className="sticky top-0 z-30 bg-theme-surface border-b border-white/10 backdrop-blur-xl">
       <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        {/* Brand Identity (Uses clean monogram badge until custom logo is uploaded in Brand Studio) */}
         <div className="flex items-center gap-3">
           {branding.logoDataUrl ? (
             <img
@@ -91,7 +90,6 @@ export default function HeaderBar({
           </div>
         </div>
 
-        {/* Compact Today Focus Pills */}
         <div className="order-3 xl:order-2 flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto pb-0.5 xl:pb-0">
           <button
             onClick={() => toggleFilter('new_leads')}
@@ -160,7 +158,6 @@ export default function HeaderBar({
           </button>
         </div>
 
-        {/* Search & Quick Actions */}
         <div className="order-2 xl:order-3 flex items-center gap-2">
           <div className="relative w-44 sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

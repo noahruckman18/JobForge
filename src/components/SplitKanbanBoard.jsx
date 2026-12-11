@@ -26,6 +26,7 @@ export default function SplitKanbanBoard({
   setBoardView,
   isInspectorOpen,
   setIsInspectorOpen,
+  onOpenDeveloperInfo,
   branding,
 }) {
   const [draggedJobId, setDraggedJobId] = useState(null);
@@ -226,23 +227,24 @@ export default function SplitKanbanBoard({
         </div>
       )}
 
-      {/* Mobile Footer Credit */}
-      <div className="md:hidden px-4 py-2 bg-theme-surface border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+      {/* Clickable Mobile Footer Credit */}
+      <button
+        type="button"
+        onClick={onOpenDeveloperInfo}
+        className="md:hidden px-4 py-2.5 bg-theme-surface border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300 shrink-0 hover:bg-theme-card transition"
+      >
         <div className="flex items-center gap-2">
           <img
             src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
-            alt={branding?.developerName || 'NTB Development'}
-            className="w-4 h-4 rounded object-cover"
+            alt="NTB Development"
+            className="w-5 h-5 rounded object-cover"
           />
           <span>
-            Engineered by{' '}
-            <strong className="text-slate-200">
-              {branding?.developerName || 'NTB Development'}
-            </strong>
+            Engineered by <strong className="text-white">NTB Development</strong>
           </span>
         </div>
-        <span className="text-slate-500">v4.0</span>
-      </div>
+        <span className="text-[#00D2FF] font-bold">About &amp; Services &rarr;</span>
+      </button>
     </div>
   );
 }

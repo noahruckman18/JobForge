@@ -1,7 +1,3 @@
-/**
- * Computes perceived luminance (0..255) from a hex color to choose
- * high-contrast button text (#090B0E vs #FFFFFF) automatically.
- */
 export function getContrastTextColor(hex) {
   if (!hex || typeof hex !== 'string') return '#090B0E';
   const clean = hex.replace('#', '');

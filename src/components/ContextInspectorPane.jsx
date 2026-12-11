@@ -501,7 +501,6 @@ export default function ContextInspectorPane({
         )}
       </div>
 
-      {/* Bottom Sticky Quote & Customer Action Dock */}
       <div className="p-4 bg-theme-card border-t border-white/10 shrink-0 space-y-3">
         <div className="flex items-center justify-between">
           <div>

@@ -6,7 +6,7 @@ import {
   INITIAL_SERVICE_TEMPLATES,
 } from '../data/seedData';
 
-const STORAGE_KEY = 'jobforge_dynamic_brand_v4';
+const STORAGE_KEY = 'jobforge_dynamic_brand_v4_1';
 const NEATBOOKS_OUTBOX_KEY = 'jobforge_neatbooks_sync_outbox_v1';
 
 export function loadDatabase() {

@@ -6,6 +6,7 @@ import ContextInspectorPane from './components/ContextInspectorPane';
 import QuickLeadModal from './components/QuickLeadModal';
 import EstimatorModal from './components/EstimatorModal';
 import SuperAdminModal from './components/SuperAdminModal';
+import DeveloperInfoModal from './components/DeveloperInfoModal';
 import {
   loadDatabase,
   saveDatabase,
@@ -24,6 +25,7 @@ export default function App() {
 
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false);
   const [isSuperAdminOpen, setIsSuperAdminOpen] = useState(false);
+  const [isDeveloperInfoOpen, setIsDeveloperInfoOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState(() => loadDatabase().jobs[0]?.id || null);
   const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
@@ -311,7 +313,7 @@ export default function App() {
           jobs={db.jobs}
           branding={db.branding}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
-          onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
+          onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
         />
 
         <SplitKanbanBoard
@@ -327,6 +329,7 @@ export default function App() {
           setBoardView={setBoardView}
           isInspectorOpen={isInspectorOpen}
           setIsInspectorOpen={setIsInspectorOpen}
+          onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
           branding={db.branding}
         />
 
@@ -381,6 +384,13 @@ export default function App() {
         setServiceTemplates={(newTemplates) =>
           setDb((prev) => ({ ...prev, serviceTemplates: newTemplates }))
         }
+      />
+
+      <DeveloperInfoModal
+        isOpen={isDeveloperInfoOpen}
+        onClose={() => setIsDeveloperInfoOpen(false)}
+        branding={db.branding}
+        onOpenBrandStudio={() => setIsSuperAdminOpen(true)}
       />
     </div>
   );

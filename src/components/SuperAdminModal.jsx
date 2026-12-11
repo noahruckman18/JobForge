@@ -106,20 +106,17 @@ export default function SuperAdminModal({
         </div>
 
         <div className="p-5 space-y-6">
-          {/* NTB Development Attribution Card */}
           <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 src={branding.developerLogoUrl || './ntb-app-icon-color.jpeg'}
-                alt={branding.developerName || 'NTB Development'}
+                alt="NTB Development"
                 className="w-10 h-10 rounded-xl object-cover bg-theme-card border border-white/15"
               />
               <div>
-                <p className="text-xs font-extrabold text-white">
-                  {branding.developerName || 'NTB Development'}
-                </p>
+                <p className="text-xs font-extrabold text-white">NTB Development</p>
                 <p className="text-[11px] text-theme-accent">
-                  {branding.developerTagline || 'Web & Software Engineering'} — Platform Licensor
+                  Web &amp; Software Engineering • NTB Group
                 </p>
               </div>
             </div>
@@ -128,7 +125,6 @@ export default function SuperAdminModal({
             </span>
           </div>
 
-          {/* 1. Contractor Identity & Logo Auto-Color Extractor */}
           <div className="space-y-4">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <Palette className="w-4 h-4 text-theme-accent" />
@@ -174,7 +170,6 @@ export default function SuperAdminModal({
               </div>
             </div>
 
-            {/* Logo Uploader + Auto Palette Swatch Bar */}
             <div className="p-4 rounded-2xl bg-theme-card border border-white/10 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -240,7 +235,6 @@ export default function SuperAdminModal({
                 </div>
               </div>
 
-              {/* Extracted / Active Swatch Picker */}
               <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
@@ -269,13 +263,10 @@ export default function SuperAdminModal({
               </div>
             </div>
 
-            {/* 2. Full Custom Color Pickers */}
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-extrabold text-slate-300">
-                  2. Full Custom Color Controls (Pick Any Colors)
-                </label>
-              </div>
+              <label className="block text-xs font-extrabold text-slate-300">
+                2. Full Custom Color Controls (Pick Any Colors)
+              </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {[
@@ -310,7 +301,6 @@ export default function SuperAdminModal({
               </div>
             </div>
 
-            {/* 3. One-Click Theme Presets */}
             <div className="space-y-2">
               <span className="block text-xs font-extrabold text-slate-300">
                 3. One-Click Starter Theme Presets
@@ -355,7 +345,6 @@ export default function SuperAdminModal({
             </div>
           </div>
 
-          {/* 4. Service Warranty & Disclaimer Templates */}
           <div className="space-y-3 pt-4 border-t border-white/10">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-theme-accent" />
