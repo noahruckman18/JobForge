@@ -90,7 +90,7 @@ export default function HeaderBar({
           </div>
         </div>
 
-        {/* Compact Today Focus Pills (Integrated into Ocean Crest Header) */}
+        {/* Compact Today Focus Pills */}
         <div className="order-3 xl:order-2 flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto pb-0.5 xl:pb-0">
           <button
             onClick={() => toggleFilter('new_leads')}

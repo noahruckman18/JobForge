@@ -6,14 +6,18 @@ import {
   INITIAL_SERVICE_TEMPLATES,
 } from '../data/seedData';
 
-const STORAGE_KEY = 'jobforge_ocean_crest_v3';
+const STORAGE_KEY = 'jobforge_ocean_crest_v3_1';
 const NEATBOOKS_OUTBOX_KEY = 'jobforge_neatbooks_sync_outbox_v1';
 
 export function loadDatabase() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return {
+        ...parsed,
+        branding: { ...INITIAL_BRANDING, ...(parsed.branding || {}) },
+      };
     }
   } catch (err) {
     console.error('Failed to read local store:', err);

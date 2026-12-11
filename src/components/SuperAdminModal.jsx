@@ -45,7 +45,7 @@ export default function SuperAdminModal({
                 Developer White-Label &amp; Template Controls
               </h2>
               <p className="text-[11px] text-slate-400">
-                Admin-locked branding, Ocean Crest colors, and service warranty templates
+                Engineered by {branding.developerName || 'NTB Development'} • Contractor Branding &amp; Templates
               </p>
             </div>
           </div>
@@ -58,6 +58,28 @@ export default function SuperAdminModal({
         </div>
 
         <div className="p-5 space-y-6">
+          {/* NTB Development Attribution Card */}
+          <div className="p-3.5 rounded-2xl bg-[#070F1B] border border-cyan-500/20 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <img
+                src={branding.developerLogoUrl || './ntb-logo.svg'}
+                alt={branding.developerName || 'NTB Development'}
+                className="w-10 h-10 rounded-xl object-contain bg-[#0F1E33] p-1 border border-cyan-500/30"
+              />
+              <div>
+                <p className="text-xs font-extrabold text-white">
+                  {branding.developerName || 'NTB Development'}
+                </p>
+                <p className="text-[11px] text-cyan-300">
+                  {branding.developerTagline || 'Web & Software Engineering'} — Platform Licensor
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+              Active IP Mark
+            </span>
+          </div>
+
           <div className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <Palette className="w-4 h-4 text-[#00B4D8]" />
@@ -130,7 +152,7 @@ export default function SuperAdminModal({
 
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1">
-                Upload Custom Company Logo
+                Upload Custom Contractor Logo
               </label>
               <div className="flex items-center gap-3">
                 <input

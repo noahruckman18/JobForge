@@ -59,6 +59,9 @@ export const INITIAL_BRANDING = {
   accentColor: '#00B4D8',
   logoText: 'VE',
   logoDataUrl: '',
+  developerName: 'NTB Development',
+  developerTagline: 'Web & Software Engineering',
+  developerLogoUrl: './ntb-logo.svg',
 };
 
 export const INITIAL_SERVICE_TEMPLATES = [

@@ -412,7 +412,6 @@ export default function EstimatorModal({
                 )}
               </div>
 
-              {/* Live Internal Net Profit HUD */}
               <div className="rounded-2xl bg-[#070F1B] border border-cyan-500/30 p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-center">
                 <div>
                   <p className="text-[11px] text-slate-400">Customer Price</p>

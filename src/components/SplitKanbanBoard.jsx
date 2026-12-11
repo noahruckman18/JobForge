@@ -26,6 +26,7 @@ export default function SplitKanbanBoard({
   setBoardView,
   isInspectorOpen,
   setIsInspectorOpen,
+  branding,
   accentColor,
 }) {
   const [draggedJobId, setDraggedJobId] = useState(null);
@@ -226,6 +227,24 @@ export default function SplitKanbanBoard({
           })}
         </div>
       )}
+
+      {/* Subtle Mobile Footer Credit (visible on phones where left dock rail is hidden) */}
+      <div className="md:hidden px-4 py-2 bg-[#0B1626] border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+        <div className="flex items-center gap-2">
+          <img
+            src={branding?.developerLogoUrl || './ntb-logo.svg'}
+            alt={branding?.developerName || 'NTB Development'}
+            className="w-4 h-4 rounded object-contain"
+          />
+          <span>
+            Engineered by{' '}
+            <strong className="text-slate-200">
+              {branding?.developerName || 'NTB Development'}
+            </strong>
+          </span>
+        </div>
+        <span className="text-slate-500">v3.1</span>
+      </div>
     </div>
   );
 }
@@ -258,7 +277,6 @@ function OceanJobCard({
           : 'bg-[#0F1E33]/95 border-slate-800 hover:border-slate-600 hover:bg-[#13253F]'
       }`}
     >
-      {/* Header Row */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="font-bold text-xs sm:text-[13px] text-white truncate">
@@ -286,7 +304,6 @@ function OceanJobCard({
         </div>
       </div>
 
-      {/* Street Address + Quick Call */}
       <div className="flex items-center justify-between text-[11px] text-slate-400 gap-1">
         <span className="inline-flex items-center gap-1 truncate">
           <MapPin className="w-3 h-3 text-[#00B4D8] shrink-0" />
@@ -304,7 +321,6 @@ function OceanJobCard({
         )}
       </div>
 
-      {/* Price & Source Badge */}
       <div className="flex items-center justify-between pt-0.5">
         <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300">
           {customer?.leadSource || 'Direct'}
@@ -319,7 +335,6 @@ function OceanJobCard({
         )}
       </div>
 
-      {/* Next Action Bar */}
       <div
         className={`rounded-lg px-2 py-1 text-[10px] flex items-center justify-between gap-1.5 border ${
           isOverdue
@@ -338,7 +353,6 @@ function OceanJobCard({
         )}
       </div>
 
-      {/* Deposit & Material Checkboxes */}
       <div
         onClick={(e) => e.stopPropagation()}
         className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-semibold text-slate-400"

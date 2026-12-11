@@ -304,7 +304,9 @@ export default function App() {
           boardView={boardView}
           setBoardView={setBoardView}
           jobs={db.jobs}
+          branding={db.branding}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
+          onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
           accentColor={db.branding.accentColor}
         />
 
@@ -321,6 +323,7 @@ export default function App() {
           setBoardView={setBoardView}
           isInspectorOpen={isInspectorOpen}
           setIsInspectorOpen={setIsInspectorOpen}
+          branding={db.branding}
           accentColor={db.branding.accentColor}
         />
 

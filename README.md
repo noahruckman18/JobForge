@@ -1,7 +1,7 @@
-# JobForge CRM — Ocean Crest Split-Pane Workspace (v3)
+# JobForge CRM — Ocean Crest Split-Pane Workspace (v3.1)
 
-Built for **Velox Exteriors** featuring the Ocean Crest dark-navy & seafoam-cyan split-pane workspace:
-- Left utility navigation rail + global search
-- Compact 9-stage Kanban pipeline board
-- Live right-side Context Inspector with satellite aerial roof preview, roofing photo checklist, property job history switcher, and 1-click Quote/Invoice builder
-- Automatic Neatbooks Verification Tunnel payload queuing on `Paid & Closed`
+Built for **Velox Exteriors** and engineered by **NTB Development**.
+
+## Included NTB Development Brand Assets
+- `public/ntb-logo.svg` — Clean vector NTB Development monogram & wordmark matching your official brand palette (`#0F172A`, `#00D2FF`, `#14B8A6`) so it renders razor-sharp on the Ocean Crest dark navy background.
+- You can also swap in your `ntb-app-icon-color.jpeg` or `ntb-development-white.jpeg` file into `public/` or via the Admin modal at any time.

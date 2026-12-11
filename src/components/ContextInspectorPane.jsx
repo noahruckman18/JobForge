@@ -11,7 +11,6 @@ import {
   ShieldAlert,
   FileText,
   Plus,
-  ExternalLink,
   Compass,
 } from 'lucide-react';
 import {
@@ -37,7 +36,7 @@ export default function ContextInspectorPane({
   isOnline,
   branding,
 }) {
-  const [inspectorTab, setInspectorTab] = useState('inspector'); // 'inspector' | 'photos' | 'notes'
+  const [inspectorTab, setInspectorTab] = useState('inspector');
   const [newNoteText, setNewNoteText] = useState('');
   const [photoPhase, setPhotoPhase] = useState('before');
   const [photoChecklistId, setPhotoChecklistId] = useState('before');
@@ -97,7 +96,6 @@ export default function ContextInspectorPane({
 
   return (
     <aside className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[410px] xl:w-[445px] shrink-0 bg-[#0B1626] border-l border-cyan-500/20 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
-      {/* Inspector Header */}
       <div className="px-4 py-3.5 bg-[#0F1E33] border-b border-slate-800 shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -126,7 +124,6 @@ export default function ContextInspectorPane({
           </button>
         </div>
 
-        {/* Property Multi-Job History Switcher */}
         <div className="mt-2.5 pt-2.5 border-t border-slate-800/90">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
@@ -162,7 +159,6 @@ export default function ContextInspectorPane({
         </div>
       </div>
 
-      {/* Sub-Tabs */}
       <div className="flex border-b border-slate-800 bg-[#0B1626] px-3 shrink-0">
         {[
           { id: 'inspector', label: 'Aerial & Scope' },
@@ -183,11 +179,9 @@ export default function ContextInspectorPane({
         ))}
       </div>
 
-      {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {inspectorTab === 'inspector' && (
           <>
-            {/* Satellite Aerial Roof Preview Card (Signature Option 1 Element) */}
             <div className="relative rounded-2xl overflow-hidden border border-cyan-500/25 bg-[#0F1E33] group">
               <img
                 src={
@@ -197,7 +191,6 @@ export default function ContextInspectorPane({
                 alt="Aerial roof view"
                 className="w-full h-40 object-cover opacity-90 group-hover:scale-[1.02] transition duration-300"
               />
-              {/* Measurement HUD Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#070F1B] via-transparent to-[#070F1B]/40" />
               <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                 <span className="px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-md border border-cyan-400/30 text-[10px] font-extrabold text-cyan-300 flex items-center gap-1">
@@ -219,7 +212,6 @@ export default function ContextInspectorPane({
               </div>
             </div>
 
-            {/* Stage & Next Action Quick Controls */}
             <div className="grid grid-cols-2 gap-2.5 bg-[#0F1E33]/80 p-3 rounded-2xl border border-slate-800">
               <div>
                 <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
@@ -278,13 +270,12 @@ export default function ContextInspectorPane({
                     type="date"
                     value={job.nextActionDue || ''}
                     onChange={(e) => onUpdateJob(job.id, { nextActionDue: e.target.value })}
-                    className="w-full px-2 py-1.5 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Inline Roofing Photo Checklist */}
             <div className="bg-[#0F1E33]/80 p-3 rounded-2xl border border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">
@@ -325,7 +316,6 @@ export default function ContextInspectorPane({
               </div>
             </div>
 
-            {/* Field Measurements */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-bold text-slate-300">Field Specs &amp; Measurements</span>
@@ -442,7 +432,6 @@ export default function ContextInspectorPane({
 
         {inspectorTab === 'notes' && (
           <div className="space-y-4">
-            {/* Insurance Tagging */}
             <div className="p-3 rounded-xl bg-[#0F1E33] border border-slate-800 space-y-2.5">
               <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
                 <input
@@ -482,7 +471,6 @@ export default function ContextInspectorPane({
               )}
             </div>
 
-            {/* Field Notes */}
             <form onSubmit={handleAddNote} className="flex gap-1.5">
               <input
                 type="text"
@@ -514,7 +502,7 @@ export default function ContextInspectorPane({
         )}
       </div>
 
-      {/* Bottom Sticky Quote & Customer Action Dock (Signature Option 1 Footer) */}
+      {/* Bottom Sticky Quote & Customer Action Dock */}
       <div className="p-4 bg-[#0F1E33] border-t border-cyan-500/20 shrink-0 space-y-3">
         <div className="flex items-center justify-between">
           <div>

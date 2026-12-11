@@ -2,7 +2,6 @@ import React from 'react';
 import {
   LayoutGrid,
   PauseCircle,
-  Layers,
   ShieldAlert,
   CheckCircle2,
   PlusCircle,
@@ -12,7 +11,9 @@ export default function LeftDockRail({
   boardView,
   setBoardView,
   jobs,
+  branding,
   onOpenQuickLead,
+  onOpenSuperAdmin,
   accentColor,
 }) {
   const activeCount = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed').length;
@@ -48,11 +49,11 @@ export default function LeftDockRail({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col items-center w-16 shrink-0 bg-[#0B1626] border-r border-cyan-500/15 py-4 gap-3 select-none">
+    <aside className="hidden md:flex flex-col items-center w-[72px] shrink-0 bg-[#0B1626] border-r border-cyan-500/15 py-4 gap-3 select-none">
       <button
         onClick={onOpenQuickLead}
         title="New Lead (<60s)"
-        className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 transition mb-2"
+        className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 transition mb-1"
         style={{ backgroundColor: accentColor || '#00B4D8' }}
       >
         <PlusCircle className="w-5 h-5 stroke-[2.25]" />
@@ -66,7 +67,7 @@ export default function LeftDockRail({
             key={item.id}
             onClick={() => setBoardView(item.id)}
             title={item.label}
-            className={`relative group w-11 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
+            className={`relative group w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
               active
                 ? 'bg-[#152742] text-[#00B4D8] ring-1 ring-[#00B4D8]/40 shadow-inner'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-[#0F1E33]'
@@ -89,10 +90,30 @@ export default function LeftDockRail({
         );
       })}
 
-      <div className="mt-auto pt-3 border-t border-slate-800/80 flex flex-col items-center text-[9px] font-bold text-slate-500">
-        <Layers className="w-4 h-4 text-cyan-500/60 mb-0.5" />
-        <span>9-STG</span>
-      </div>
+      {/* Bottom-Left Subtle Developer Signature Badge: NTB Development */}
+      <button
+        onClick={onOpenSuperAdmin}
+        title={`Engineered by ${branding?.developerName || 'NTB Development'} — ${
+          branding?.developerTagline || 'Web & Software Engineering'
+        }`}
+        className="mt-auto pt-3 border-t border-slate-800/90 w-full flex flex-col items-center gap-1.5 group px-1.5 opacity-80 hover:opacity-100 transition"
+      >
+        <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#0F1E33] border border-cyan-500/25 group-hover:border-[#00B4D8] transition shadow-sm flex items-center justify-center">
+          <img
+            src={branding?.developerLogoUrl || './ntb-logo.svg'}
+            alt={branding?.developerName || 'NTB Development'}
+            className="w-full h-full object-contain"
+          />
+        </div>
+        <div className="text-center leading-none">
+          <span className="block text-[8px] font-extrabold tracking-wider uppercase text-slate-400 group-hover:text-cyan-300 transition">
+            NTB
+          </span>
+          <span className="block text-[7px] font-semibold tracking-tight text-slate-500 group-hover:text-slate-300 mt-0.5">
+            DEV
+          </span>
+        </div>
+      </button>
     </aside>
   );
 }
