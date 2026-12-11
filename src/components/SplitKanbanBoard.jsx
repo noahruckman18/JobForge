@@ -27,7 +27,6 @@ export default function SplitKanbanBoard({
   isInspectorOpen,
   setIsInspectorOpen,
   branding,
-  accentColor,
 }) {
   const [draggedJobId, setDraggedJobId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
@@ -61,14 +60,13 @@ export default function SplitKanbanBoard({
   });
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col bg-[#070F1B] overflow-hidden">
+    <div className="flex-1 min-w-0 flex flex-col bg-theme-bg overflow-hidden">
       {/* Sub-header Toolbar */}
-      <div className="px-4 py-2.5 bg-[#0B1626]/70 border-b border-slate-800/80 flex items-center justify-between gap-2 shrink-0">
+      <div className="px-4 py-2.5 bg-theme-surface/80 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 overflow-x-auto">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 shrink-0">
             Active Pipeline Board
           </h2>
-          {/* Mobile View Switcher */}
           <div className="flex md:hidden items-center gap-1 ml-2">
             {[
               { id: 'pipeline', label: 'Active' },
@@ -81,8 +79,8 @@ export default function SplitKanbanBoard({
                 onClick={() => setBoardView(tab.id)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                   boardView === tab.id
-                    ? 'bg-[#00B4D8] text-slate-950'
-                    : 'bg-[#0F1E33] text-slate-400'
+                    ? 'bg-theme-accent text-theme-accentText'
+                    : 'bg-theme-card text-slate-400'
                 }`}
               >
                 {tab.label}
@@ -93,7 +91,7 @@ export default function SplitKanbanBoard({
 
         <button
           onClick={() => setIsInspectorOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F1E33] hover:bg-[#152742] border border-cyan-500/25 text-xs font-bold text-cyan-300 transition shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-theme-card hover:brightness-125 border border-white/15 text-xs font-bold text-theme-accent transition shrink-0"
         >
           {isInspectorOpen ? (
             <>
@@ -119,7 +117,7 @@ export default function SplitKanbanBoard({
               0
             );
             const isOver = dragOverStage === stage;
-            const dotColor = STAGE_ACCENTS[stage] || accentColor;
+            const dotColor = STAGE_ACCENTS[stage] || branding.accentColor;
 
             return (
               <div
@@ -132,12 +130,11 @@ export default function SplitKanbanBoard({
                 onDrop={(e) => handleDrop(e, stage)}
                 className={`w-[265px] sm:w-[275px] shrink-0 rounded-2xl border transition-all flex flex-col max-h-[calc(100vh-125px)] ${
                   isOver
-                    ? 'bg-[#152742] border-[#00B4D8] ring-2 ring-[#00B4D8]/25'
-                    : 'bg-[#0B1626]/90 border-slate-800/90'
+                    ? 'bg-theme-card border-theme-accent ring-2 ring-theme-accent/30'
+                    : 'bg-theme-surface/95 border-white/10'
                 }`}
               >
-                {/* Column Header */}
-                <div className="px-3.5 py-2.5 border-b border-slate-800/90 flex items-center justify-between">
+                <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span
@@ -145,7 +142,7 @@ export default function SplitKanbanBoard({
                         style={{ backgroundColor: dotColor }}
                       />
                       <h3 className="font-bold text-xs text-slate-100 truncate">{stage}</h3>
-                      <span className="px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-[#152742] text-cyan-300 border border-cyan-500/20">
+                      <span className="px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-theme-card text-theme-accent border border-white/10">
                         {stageJobs.length}
                       </span>
                     </div>
@@ -157,15 +154,14 @@ export default function SplitKanbanBoard({
                   </div>
                 </div>
 
-                {/* Cards */}
                 <div className="p-2 space-y-2 overflow-y-auto flex-1">
                   {stageJobs.length === 0 ? (
-                    <div className="py-8 text-center text-[11px] font-medium text-slate-600 border border-dashed border-slate-800 rounded-xl">
+                    <div className="py-8 text-center text-[11px] font-medium text-slate-500 border border-dashed border-white/10 rounded-xl">
                       Drop job here
                     </div>
                   ) : (
                     stageJobs.map((job) => (
-                      <OceanJobCard
+                      <ThemedJobCard
                         key={job.id}
                         job={job}
                         allJobs={allJobs}
@@ -179,6 +175,7 @@ export default function SplitKanbanBoard({
                           setIsInspectorOpen(true);
                         }}
                         onToggleCardCheckbox={onToggleCardCheckbox}
+                        branding={branding}
                       />
                     ))
                   )}
@@ -194,9 +191,9 @@ export default function SplitKanbanBoard({
             return (
               <div
                 key={status}
-                className="rounded-2xl bg-[#0B1626] border border-slate-800 p-4 space-y-2.5"
+                className="rounded-2xl bg-theme-surface border border-white/10 p-4 space-y-2.5"
               >
-                <h3 className="font-bold text-xs uppercase tracking-wider text-slate-300 pb-2 border-b border-slate-800">
+                <h3 className="font-bold text-xs uppercase tracking-wider text-slate-300 pb-2 border-b border-white/10">
                   {status} ({list.length})
                 </h3>
                 {list.length === 0 ? (
@@ -205,7 +202,7 @@ export default function SplitKanbanBoard({
                   </p>
                 ) : (
                   list.map((job) => (
-                    <OceanJobCard
+                    <ThemedJobCard
                       key={job.id}
                       job={job}
                       allJobs={allJobs}
@@ -219,6 +216,7 @@ export default function SplitKanbanBoard({
                         setIsInspectorOpen(true);
                       }}
                       onToggleCardCheckbox={onToggleCardCheckbox}
+                      branding={branding}
                     />
                   ))
                 )}
@@ -228,13 +226,13 @@ export default function SplitKanbanBoard({
         </div>
       )}
 
-      {/* Subtle Mobile Footer Credit (visible on phones where left dock rail is hidden) */}
-      <div className="md:hidden px-4 py-2 bg-[#0B1626] border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+      {/* Mobile Footer Credit */}
+      <div className="md:hidden px-4 py-2 bg-theme-surface border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
         <div className="flex items-center gap-2">
           <img
             src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
             alt={branding?.developerName || 'NTB Development'}
-            className="w-4 h-4 rounded object-contain"
+            className="w-4 h-4 rounded object-cover"
           />
           <span>
             Engineered by{' '}
@@ -243,13 +241,13 @@ export default function SplitKanbanBoard({
             </strong>
           </span>
         </div>
-        <span className="text-slate-500">v3.1</span>
+        <span className="text-slate-500">v4.0</span>
       </div>
     </div>
   );
 }
 
-function OceanJobCard({
+function ThemedJobCard({
   job,
   allJobs,
   customer,
@@ -259,6 +257,7 @@ function OceanJobCard({
   onDragStart,
   onSelectJob,
   onToggleCardCheckbox,
+  branding,
 }) {
   const fin = calculateJobFinancials(job);
   const isOverdue =
@@ -273,8 +272,8 @@ function OceanJobCard({
       onClick={() => onSelectJob(job.id)}
       className={`rounded-xl p-3 cursor-pointer transition-all space-y-2 border ${
         isSelected
-          ? 'bg-[#152742] border-[#00B4D8] ring-1 ring-[#00B4D8]/50 shadow-lg shadow-cyan-950/50'
-          : 'bg-[#0F1E33]/95 border-slate-800 hover:border-slate-600 hover:bg-[#13253F]'
+          ? 'bg-theme-card border-theme-accent ring-1 ring-theme-accent/60 shadow-lg'
+          : 'bg-theme-card/90 border-white/10 hover:border-white/25 hover:brightness-110'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -295,7 +294,7 @@ function OceanJobCard({
           {propertyJobCount > 1 && (
             <span
               title="Multiple jobs at this address"
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[9px] font-extrabold"
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white/10 text-theme-accent text-[9px] font-extrabold"
             >
               <Layers className="w-2.5 h-2.5" />
               {propertyJobCount}
@@ -306,14 +305,14 @@ function OceanJobCard({
 
       <div className="flex items-center justify-between text-[11px] text-slate-400 gap-1">
         <span className="inline-flex items-center gap-1 truncate">
-          <MapPin className="w-3 h-3 text-[#00B4D8] shrink-0" />
+          <MapPin className="w-3 h-3 text-theme-accent shrink-0" />
           <span className="truncate">{property?.address?.split(',')[0]}</span>
         </span>
         {customer?.phone && (
           <a
             href={`tel:${customer.phone}`}
             onClick={(e) => e.stopPropagation()}
-            className="p-1 rounded-md bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 transition shrink-0"
+            className="p-1 rounded-md bg-white/5 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 transition shrink-0"
             title={`Call ${customer.phone}`}
           >
             <Phone className="w-3 h-3" />
@@ -322,12 +321,12 @@ function OceanJobCard({
       </div>
 
       <div className="flex items-center justify-between pt-0.5">
-        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/5 text-slate-300">
           {customer?.leadSource || 'Direct'}
         </span>
 
         {fin.contractTotal > 0 ? (
-          <span className="text-xs font-extrabold text-cyan-300">
+          <span className="text-xs font-extrabold text-theme-accent">
             ${fin.contractTotal.toLocaleString()}
           </span>
         ) : (
@@ -338,11 +337,19 @@ function OceanJobCard({
       <div
         className={`rounded-lg px-2 py-1 text-[10px] flex items-center justify-between gap-1.5 border ${
           isOverdue
-            ? 'bg-rose-950/60 text-rose-200 border-rose-500/40'
+            ? 'text-white border-transparent'
             : isDueToday
-            ? 'bg-amber-950/50 text-amber-200 border-amber-500/30'
-            : 'bg-[#0B1626]/80 text-slate-300 border-slate-800'
+            ? 'bg-theme-surface text-theme-accent border-theme-accent/40'
+            : 'bg-theme-surface/80 text-slate-300 border-white/5'
         }`}
+        style={
+          isOverdue
+            ? {
+                backgroundColor: `${branding.secondaryColor}35`,
+                borderColor: `${branding.secondaryColor}80`,
+              }
+            : {}
+        }
       >
         <span className="truncate font-semibold">{job.nextAction || 'Set next step'}</span>
         {job.nextActionDue && (
@@ -355,7 +362,7 @@ function OceanJobCard({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-semibold text-slate-400"
+        className="pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px] font-semibold text-slate-400"
       >
         <button
           onClick={() => onToggleCardCheckbox(job.id, 'depositChecked')}

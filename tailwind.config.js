@@ -6,14 +6,13 @@ export default {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
-        ocean: {
-          950: '#070F1B',
-          900: '#0B1626',
-          850: '#0F1E33',
-          800: '#152742',
-          700: '#1E3659',
-          cyan: '#00B4D8',
-          aqua: '#38BDF8',
+        theme: {
+          bg: 'var(--jf-bg)',
+          surface: 'var(--jf-surface)',
+          card: 'var(--jf-card)',
+          accent: 'var(--jf-accent)',
+          secondary: 'var(--jf-secondary)',
+          accentText: 'var(--jf-accent-text)',
         },
       },
     },

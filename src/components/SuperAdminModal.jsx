@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, Palette, FileText } from 'lucide-react';
+import {
+  X,
+  ShieldCheck,
+  Palette,
+  FileText,
+  Sparkles,
+  Upload,
+  Check,
+  Wand2,
+} from 'lucide-react';
+import { THEME_PRESETS } from '../utils/themeEngine';
+import { extractColorsFromLogo } from '../utils/colorExtractor';
 
 export default function SuperAdminModal({
   isOpen,
@@ -10,20 +21,55 @@ export default function SuperAdminModal({
   setServiceTemplates,
 }) {
   const [selectedTplId, setSelectedTplId] = useState(serviceTemplates[0]?.id || '');
+  const [isExtracting, setIsExtracting] = useState(false);
 
   if (!isOpen) return null;
 
   const activeTemplate =
     serviceTemplates.find((t) => t.id === selectedTplId) || serviceTemplates[0];
 
-  const handleLogoUpload = (e) => {
+  const handleLogoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setIsExtracting(true);
     const reader = new FileReader();
-    reader.onload = () => {
-      setBranding({ ...branding, logoDataUrl: reader.result });
+    reader.onload = async () => {
+      const dataUrl = reader.result;
+      const extracted = await extractColorsFromLogo(dataUrl);
+      setBranding({
+        ...branding,
+        logoDataUrl: dataUrl,
+        extractedSwatches: extracted.swatches,
+        accentColor: extracted.suggestedAccent,
+        secondaryColor: extracted.suggestedSecondary,
+      });
+      setIsExtracting(false);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleReExtractColors = async () => {
+    if (!branding.logoDataUrl) return;
+    setIsExtracting(true);
+    const extracted = await extractColorsFromLogo(branding.logoDataUrl);
+    setBranding({
+      ...branding,
+      extractedSwatches: extracted.swatches,
+      accentColor: extracted.suggestedAccent,
+      secondaryColor: extracted.suggestedSecondary,
+    });
+    setIsExtracting(false);
+  };
+
+  const applyPreset = (preset) => {
+    setBranding({
+      ...branding,
+      bgColor: preset.bgColor,
+      primaryColor: preset.primaryColor,
+      cardColor: preset.cardColor,
+      accentColor: preset.accentColor,
+      secondaryColor: preset.secondaryColor,
+    });
   };
 
   const updateTemplateField = (field, value) => {
@@ -34,24 +80,26 @@ export default function SuperAdminModal({
     );
   };
 
+  const swatches = branding.extractedSwatches || ['#FFA500', '#E10600', '#11141B'];
+
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-[#0B1626] text-slate-100 rounded-2xl shadow-2xl border border-cyan-500/25 w-full max-w-2xl max-h-[92vh] overflow-y-auto">
-        <div className="px-5 py-4 bg-[#070F1B] border-b border-slate-800 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#00B4D8]" />
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-theme-surface text-slate-100 rounded-2xl shadow-2xl border border-white/15 w-full max-w-3xl max-h-[92vh] overflow-y-auto">
+        <div className="px-5 py-4 bg-theme-bg border-b border-white/10 flex items-center justify-between sticky top-0 z-10">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-theme-accent" />
             <div>
               <h2 className="font-extrabold text-sm sm:text-base text-white">
-                Developer White-Label &amp; Template Controls
+                Brand Theme Studio &amp; Developer Controls
               </h2>
               <p className="text-[11px] text-slate-400">
-                Engineered by {branding.developerName || 'NTB Development'} • Contractor Branding &amp; Templates
+                Upload any contractor logo to auto-extract colors, or customize every theme token
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white"
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -59,34 +107,35 @@ export default function SuperAdminModal({
 
         <div className="p-5 space-y-6">
           {/* NTB Development Attribution Card */}
-          <div className="p-3.5 rounded-2xl bg-[#070F1B] border border-cyan-500/20 flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 src={branding.developerLogoUrl || './ntb-app-icon-color.jpeg'}
                 alt={branding.developerName || 'NTB Development'}
-                className="w-10 h-10 rounded-xl object-contain bg-[#0F1E33] p-1 border border-cyan-500/30"
+                className="w-10 h-10 rounded-xl object-cover bg-theme-card border border-white/15"
               />
               <div>
                 <p className="text-xs font-extrabold text-white">
                   {branding.developerName || 'NTB Development'}
                 </p>
-                <p className="text-[11px] text-cyan-300">
+                <p className="text-[11px] text-theme-accent">
                   {branding.developerTagline || 'Web & Software Engineering'} — Platform Licensor
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
-              Active IP Mark
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">
+              White-Label Engine
             </span>
           </div>
 
-          <div className="space-y-3">
+          {/* 1. Contractor Identity & Logo Auto-Color Extractor */}
+          <div className="space-y-4">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <Palette className="w-4 h-4 text-[#00B4D8]" />
-              <span>Contractor Brand Identity &amp; Colors</span>
+              <Palette className="w-4 h-4 text-theme-accent" />
+              <span>1. Contractor Brand &amp; Smart Logo Color Extractor</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">
                   Company Name
@@ -95,95 +144,228 @@ export default function SuperAdminModal({
                   type="text"
                   value={branding.companyName}
                   onChange={(e) => setBranding({ ...branding, companyName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-sm text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Owner / Primary User Name
+                  Owner / Primary User
                 </label>
                 <input
                   type="text"
                   value={branding.ownerName}
                   onChange={(e) => setBranding({ ...branding, ownerName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-sm text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Primary Surface Color
+                  Monogram Initials (Fallback)
                 </label>
+                <input
+                  type="text"
+                  maxLength={3}
+                  value={branding.logoText}
+                  onChange={(e) => setBranding({ ...branding, logoText: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-sm text-white uppercase"
+                />
+              </div>
+            </div>
+
+            {/* Logo Uploader + Auto Palette Swatch Bar */}
+            <div className="p-4 rounded-2xl bg-theme-card border border-white/10 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  {branding.logoDataUrl ? (
+                    <img
+                      src={branding.logoDataUrl}
+                      alt="Uploaded Logo"
+                      className="h-12 w-12 rounded-xl object-contain bg-white p-1 border border-white/20"
+                    />
+                  ) : (
+                    <div
+                      className="h-12 w-12 rounded-xl flex items-center justify-center font-black text-white text-base"
+                      style={{
+                        background: `linear-gradient(135deg, ${branding.accentColor}, ${branding.secondaryColor})`,
+                      }}
+                    >
+                      {branding.logoText || 'VE'}
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-xs font-extrabold text-white">
+                      {branding.logoDataUrl
+                        ? 'Custom Logo Active'
+                        : 'No Logo File Attached Yet (Using Brand Palette)'}
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Upload a PNG/JPG/SVG logo to auto-detect and apply its brand colors
+                    </p>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={branding.primaryColor}
-                    onChange={(e) =>
-                      setBranding({ ...branding, primaryColor: e.target.value })
-                    }
-                    className="h-9 w-12 rounded-lg border border-slate-700 cursor-pointer bg-transparent"
-                  />
-                  <span className="text-xs font-mono text-slate-400">
-                    {branding.primaryColor}
-                  </span>
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold cursor-pointer hover:brightness-110 transition">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{isExtracting ? 'Extracting...' : 'Upload Logo & Auto-Color'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {branding.logoDataUrl && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleReExtractColors}
+                        title="Re-extract colors from logo"
+                        className="p-2 rounded-xl bg-theme-surface border border-white/10 text-theme-accent hover:brightness-125"
+                      >
+                        <Wand2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBranding({ ...branding, logoDataUrl: '' })}
+                        className="px-2.5 py-2 rounded-xl bg-rose-950/60 text-rose-300 text-xs font-bold hover:bg-rose-900/60"
+                      >
+                        Remove
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Accent / Action Color
-                </label>
+              {/* Extracted / Active Swatch Picker */}
+              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
+                  Detected Brand Swatches (Click to set Primary Accent):
+                </span>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={branding.accentColor}
-                    onChange={(e) =>
-                      setBranding({ ...branding, accentColor: e.target.value })
-                    }
-                    className="h-9 w-12 rounded-lg border border-slate-700 cursor-pointer bg-transparent"
-                  />
-                  <span className="text-xs font-mono text-slate-400">
-                    {branding.accentColor}
-                  </span>
+                  {swatches.map((hex) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      onClick={() => setBranding({ ...branding, accentColor: hex })}
+                      title={`Set Primary Accent to ${hex}`}
+                      className="group flex items-center gap-1.5 px-2 py-1 rounded-lg bg-theme-surface border border-white/15 hover:border-white/40 transition"
+                    >
+                      <span
+                        className="w-4 h-4 rounded-md border border-white/20"
+                        style={{ backgroundColor: hex }}
+                      />
+                      <span className="text-[10px] font-mono text-slate-300">{hex}</span>
+                      {branding.accentColor?.toUpperCase() === hex.toUpperCase() && (
+                        <Check className="w-3 h-3 text-emerald-400" />
+                      )}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">
-                Upload Custom Contractor Logo
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleLogoUpload}
-                  className="text-xs text-slate-400"
-                />
-                {branding.logoDataUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setBranding({ ...branding, logoDataUrl: '' })}
-                    className="text-xs text-rose-400 hover:underline font-semibold"
+            {/* 2. Full Custom Color Pickers */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-extrabold text-slate-300">
+                  2. Full Custom Color Controls (Pick Any Colors)
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {[
+                  { key: 'accentColor', label: 'Primary Accent' },
+                  { key: 'secondaryColor', label: 'Secondary Highlight' },
+                  { key: 'bgColor', label: 'Canvas Background' },
+                  { key: 'primaryColor', label: 'Header & Dock' },
+                  { key: 'cardColor', label: 'Cards & Panels' },
+                ].map((token) => (
+                  <div
+                    key={token.key}
+                    className="p-2.5 rounded-xl bg-theme-card border border-white/10 space-y-1.5"
                   >
-                    Remove Logo
-                  </button>
-                )}
+                    <span className="block text-[10px] font-bold text-slate-400">
+                      {token.label}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={branding[token.key] || '#000000'}
+                        onChange={(e) =>
+                          setBranding({ ...branding, [token.key]: e.target.value.toUpperCase() })
+                        }
+                        className="h-7 w-9 rounded cursor-pointer bg-transparent border border-white/20"
+                      />
+                      <span className="text-[10px] font-mono text-slate-200">
+                        {branding[token.key]}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 3. One-Click Theme Presets */}
+            <div className="space-y-2">
+              <span className="block text-xs font-extrabold text-slate-300">
+                3. One-Click Starter Theme Presets
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {THEME_PRESETS.map((preset) => {
+                  const isCurrent =
+                    branding.accentColor?.toUpperCase() === preset.accentColor.toUpperCase() &&
+                    branding.primaryColor?.toUpperCase() === preset.primaryColor.toUpperCase();
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      className={`p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                        isCurrent
+                          ? 'bg-theme-card border-theme-accent'
+                          : 'bg-theme-bg border-white/10 hover:border-white/25'
+                      }`}
+                    >
+                      <span className="text-[11px] font-bold text-slate-200 truncate">
+                        {preset.name}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-white/20"
+                          style={{ backgroundColor: preset.primaryColor }}
+                        />
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-white/20"
+                          style={{ backgroundColor: preset.accentColor }}
+                        />
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-white/20"
+                          style={{ backgroundColor: preset.secondaryColor }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-slate-800">
+          {/* 4. Service Warranty & Disclaimer Templates */}
+          <div className="space-y-3 pt-4 border-t border-white/10">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-[#00B4D8]" />
-              <span>Service-Specific Proposal &amp; Warranty Templates</span>
+              <FileText className="w-4 h-4 text-theme-accent" />
+              <span>4. Service-Specific Proposal &amp; Warranty Templates</span>
             </h3>
 
             <select
               value={activeTemplate?.id || ''}
               onChange={(e) => setSelectedTplId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-sm font-bold text-white"
+              className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-sm font-bold text-white"
             >
               {serviceTemplates.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -202,7 +384,7 @@ export default function SuperAdminModal({
                     rows={2}
                     value={activeTemplate.scope}
                     onChange={(e) => updateTemplateField('scope', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-xs text-slate-200"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-xs text-slate-200"
                   />
                 </div>
                 <div>
@@ -213,7 +395,7 @@ export default function SuperAdminModal({
                     rows={2}
                     value={activeTemplate.exclusions}
                     onChange={(e) => updateTemplateField('exclusions', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-xs text-slate-200"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-xs text-slate-200"
                   />
                 </div>
                 <div>
@@ -224,7 +406,7 @@ export default function SuperAdminModal({
                     rows={2}
                     value={activeTemplate.warranty}
                     onChange={(e) => updateTemplateField('warranty', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E33] border border-slate-700 text-xs text-slate-200"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-card border border-white/10 text-xs text-slate-200"
                   />
                 </div>
               </div>
@@ -234,9 +416,9 @@ export default function SuperAdminModal({
           <div className="flex justify-end pt-2">
             <button
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-slate-950 bg-[#00B4D8]"
+              className="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-theme-accent text-theme-accentText"
             >
-              Save &amp; Apply Settings
+              Save &amp; Apply Brand Theme
             </button>
           </div>
         </div>

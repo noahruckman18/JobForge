@@ -2,10 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --jf-bg: #090B0E;
+  --jf-surface: #11141B;
+  --jf-card: #181D27;
+  --jf-accent: #FFA500;
+  --jf-secondary: #E10600;
+  --jf-accent-text: #090B0E;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
-    background-color: #070F1B;
+    background-color: var(--jf-bg);
   }
 }
 
@@ -17,9 +26,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.2);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.4);
+  background: rgba(148, 163, 184, 0.45);
 }

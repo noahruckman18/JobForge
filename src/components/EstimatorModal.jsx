@@ -137,12 +137,9 @@ export default function EstimatorModal({
   const depositDollar = Math.round(fin.contractTotal * (Number(est.depositPct || 0) / 100));
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
-      <div className="bg-[#0B1626] text-slate-100 w-full h-full sm:h-auto sm:max-h-[94vh] sm:max-w-5xl sm:rounded-2xl shadow-2xl border border-cyan-500/25 flex flex-col overflow-hidden">
-        <div
-          className="px-4 sm:px-6 py-4 text-white flex items-center justify-between border-b border-slate-800 shrink-0"
-          style={{ backgroundColor: branding.primaryColor || '#0B1626' }}
-        >
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-theme-surface text-slate-100 w-full h-full sm:h-auto sm:max-h-[94vh] sm:max-w-5xl sm:rounded-2xl shadow-2xl border border-white/15 flex flex-col overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 bg-theme-surface text-white flex items-center justify-between border-b border-white/10 shrink-0">
           <div>
             <h2 className="font-extrabold text-base sm:text-lg">
               {job.title} — Estimate, Proposal &amp; Invoice
@@ -153,13 +150,13 @@ export default function EstimatorModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white"
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex border-b border-slate-800 bg-[#070F1B] px-4 shrink-0 overflow-x-auto">
+        <div className="flex border-b border-white/10 bg-theme-bg px-4 shrink-0 overflow-x-auto">
           {[
             { id: 'calculator', label: '1. Profit Calculator' },
             { id: 'proposal', label: '2. Branded Proposal & E-Sign' },
@@ -170,7 +167,7 @@ export default function EstimatorModal({
               onClick={() => setSubTab(t.id)}
               className={`px-4 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition ${
                 subTab === t.id
-                  ? 'border-[#00B4D8] text-white'
+                  ? 'border-theme-accent text-white'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -182,7 +179,7 @@ export default function EstimatorModal({
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
           {subTab === 'calculator' && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#0F1E33] p-4 rounded-2xl border border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-theme-card p-4 rounded-2xl border border-white/10">
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
                     Service Terms Template
@@ -199,7 +196,7 @@ export default function EstimatorModal({
                         },
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs font-bold text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs font-bold text-white"
                   >
                     {serviceTemplates.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -219,7 +216,7 @@ export default function EstimatorModal({
                     max="100"
                     value={est.depositPct ?? 40}
                     onChange={(e) => updateEstimate({ depositPct: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                 </div>
 
@@ -233,7 +230,7 @@ export default function EstimatorModal({
                     max="50"
                     value={est.overheadPct ?? 10}
                     onChange={(e) => updateEstimate({ overheadPct: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                 </div>
               </div>
@@ -245,8 +242,7 @@ export default function EstimatorModal({
                   </h3>
                   <button
                     onClick={handleAddLineItem}
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-950"
-                    style={{ backgroundColor: branding.accentColor || '#00B4D8' }}
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-theme-accent text-theme-accentText"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Line Item
@@ -256,7 +252,7 @@ export default function EstimatorModal({
                 {(est.items || []).map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-2xl border border-slate-800 bg-[#0F1E33] space-y-2.5"
+                    className="p-3.5 rounded-2xl border border-white/10 bg-theme-card space-y-2.5"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -265,7 +261,7 @@ export default function EstimatorModal({
                         onChange={(e) =>
                           handleUpdateLineItem(item.id, 'description', e.target.value)
                         }
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-xs font-bold text-white"
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs font-bold text-white"
                         placeholder="Scope item description..."
                       />
                       <button
@@ -286,7 +282,7 @@ export default function EstimatorModal({
                           onChange={(e) =>
                             handleUpdateLineItem(item.id, 'unit', e.target.value)
                           }
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-white"
+                          className="w-full px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
                         >
                           <option value="square">Per Square</option>
                           <option value="linear_foot">Linear Ft</option>
@@ -305,7 +301,7 @@ export default function EstimatorModal({
                           onChange={(e) =>
                             handleUpdateLineItem(item.id, 'quantity', Number(e.target.value))
                           }
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-white"
+                          className="w-full px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
                         />
                       </div>
 
@@ -319,7 +315,7 @@ export default function EstimatorModal({
                           onChange={(e) =>
                             handleUpdateLineItem(item.id, 'wastePct', Number(e.target.value))
                           }
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-white"
+                          className="w-full px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
                         />
                       </div>
 
@@ -337,7 +333,7 @@ export default function EstimatorModal({
                               Number(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-white"
+                          className="w-full px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
                         />
                       </div>
 
@@ -355,12 +351,12 @@ export default function EstimatorModal({
                               Number(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-white"
+                          className="w-full px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-extrabold text-cyan-300">
+                        <label className="block text-[10px] font-extrabold text-theme-accent">
                           Selling Price ($)
                         </label>
                         <input
@@ -373,7 +369,7 @@ export default function EstimatorModal({
                               Number(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0B1626] border border-[#00B4D8] font-extrabold text-white"
+                          className="w-full px-2 py-1.5 rounded-lg bg-theme-surface border border-theme-accent font-extrabold text-white"
                         />
                       </div>
                     </div>
@@ -381,7 +377,7 @@ export default function EstimatorModal({
                 ))}
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#0F1E33] border border-slate-800 space-y-2">
+              <div className="p-4 rounded-2xl bg-theme-card border border-white/10 space-y-2">
                 <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
                   <input
                     type="checkbox"
@@ -397,7 +393,7 @@ export default function EstimatorModal({
                       value={est.upgradeLabel || ''}
                       onChange={(e) => updateEstimate({ upgradeLabel: e.target.value })}
                       placeholder="e.g. Class 4 Impact-Resistant Shingle Upgrade"
-                      className="sm:col-span-2 px-3 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-xs text-white"
+                      className="sm:col-span-2 px-3 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
                     />
                     <input
                       type="number"
@@ -406,13 +402,13 @@ export default function EstimatorModal({
                         updateEstimate({ upgradePriceDelta: Number(e.target.value) })
                       }
                       placeholder="Upgrade +$ Price"
-                      className="px-3 py-1.5 rounded-lg bg-[#0B1626] border border-slate-700 text-xs text-white"
+                      className="px-3 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
                     />
                   </div>
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#070F1B] border border-cyan-500/30 p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-center">
+              <div className="rounded-2xl bg-theme-bg border border-theme-accent/40 p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-center">
                 <div>
                   <p className="text-[11px] text-slate-400">Customer Price</p>
                   <p className="text-base font-extrabold text-white">
@@ -455,8 +451,10 @@ export default function EstimatorModal({
                     />
                   ) : (
                     <div
-                      className="h-12 w-12 rounded-xl flex items-center justify-center font-black text-slate-950 text-lg"
-                      style={{ backgroundColor: branding.accentColor || '#00B4D8' }}
+                      className="h-12 w-12 rounded-xl flex items-center justify-center font-black text-white text-lg"
+                      style={{
+                        background: `linear-gradient(135deg, ${branding.accentColor}, ${branding.secondaryColor})`,
+                      }}
                     >
                       {branding.logoText}
                     </div>
@@ -529,7 +527,7 @@ export default function EstimatorModal({
                       </span>
                       <span className="font-extrabold">${fin.baseSelling.toLocaleString()}</span>
                     </label>
-                    <label className="flex items-center justify-between p-2.5 rounded-xl border border-cyan-300 bg-cyan-50/40 text-xs cursor-pointer">
+                    <label className="flex items-center justify-between p-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-xs cursor-pointer">
                       <span className="flex items-center gap-2 font-bold">
                         <input
                           type="radio"
@@ -585,7 +583,7 @@ export default function EstimatorModal({
                   className="p-4 rounded-2xl bg-slate-50 border border-slate-300 space-y-3"
                 >
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
-                    <PenTool className="w-4 h-4 text-cyan-600" />
+                    <PenTool className="w-4 h-4" style={{ color: branding.secondaryColor }} />
                     <span>Customer Digital Acceptance (Sign On-Site or via Link)</span>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
@@ -599,8 +597,7 @@ export default function EstimatorModal({
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-950"
-                      style={{ backgroundColor: branding.accentColor || '#00B4D8' }}
+                      className="px-4 py-2 rounded-xl text-xs font-extrabold bg-theme-accent text-theme-accentText"
                     >
                       Accept &amp; Sign Proposal
                     </button>
@@ -612,9 +609,9 @@ export default function EstimatorModal({
 
           {subTab === 'invoice' && (
             <div className="space-y-6">
-              <div className="p-4 rounded-2xl border border-slate-800 bg-[#0F1E33] space-y-3">
+              <div className="p-4 rounded-2xl border border-white/10 bg-theme-card space-y-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-                  <FilePlus2 className="w-4 h-4 text-[#00B4D8]" />
+                  <FilePlus2 className="w-4 h-4 text-theme-accent" />
                   <span>Approved Change Orders (Extras)</span>
                 </h3>
 
@@ -624,18 +621,18 @@ export default function EstimatorModal({
                     value={coDesc}
                     onChange={(e) => setCoDesc(e.target.value)}
                     placeholder="e.g. 4 sheets rotted OSB decking replaced @ $85/ea"
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="flex-1 px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                   <input
                     type="number"
                     value={coAmount}
                     onChange={(e) => setCoAmount(e.target.value)}
                     placeholder="Amount ($)"
-                    className="w-full sm:w-32 px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="w-full sm:w-32 px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-950 bg-[#00B4D8]"
+                    className="px-4 py-2 rounded-xl text-xs font-extrabold bg-theme-accent text-theme-accentText"
                   >
                     Add Change Order
                   </button>
@@ -646,10 +643,10 @@ export default function EstimatorModal({
                     {est.changeOrders.map((co) => (
                       <div
                         key={co.id}
-                        className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#0B1626] border border-slate-800 text-xs"
+                        className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs"
                       >
                         <span className="font-semibold text-slate-200">{co.description}</span>
-                        <span className="font-extrabold text-cyan-300">
+                        <span className="font-extrabold text-theme-accent">
                           +${Number(co.amount).toLocaleString()}
                         </span>
                       </div>
@@ -658,13 +655,13 @@ export default function EstimatorModal({
                 )}
               </div>
 
-              <div className="p-4 rounded-2xl border border-slate-800 bg-[#0F1E33] space-y-3">
+              <div className="p-4 rounded-2xl border border-white/10 bg-theme-card space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
                     <DollarSign className="w-4 h-4 text-emerald-400" />
                     <span>Record Customer Payment (Cash / Check)</span>
                   </h3>
-                  <span className="text-xs font-extrabold text-amber-300">
+                  <span className="text-xs font-extrabold text-theme-accent">
                     Remaining Balance: ${fin.balanceDue.toLocaleString()}
                   </span>
                 </div>
@@ -680,12 +677,12 @@ export default function EstimatorModal({
                     value={payAmount}
                     onChange={(e) => setPayAmount(e.target.value)}
                     placeholder="Amount ($)"
-                    className="px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                   <select
                     value={payMethod}
                     onChange={(e) => setPayMethod(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   >
                     <option value="Check">Check</option>
                     <option value="Cash">Cash</option>
@@ -696,14 +693,14 @@ export default function EstimatorModal({
                     value={payCheckNum}
                     onChange={(e) => setPayCheckNum(e.target.value)}
                     placeholder={payMethod === 'Check' ? 'Check #' : 'Reference (optional)'}
-                    className="px-3 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                    className="px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                   <div className="flex gap-2">
                     <input
                       type="date"
                       value={payDate}
                       onChange={(e) => setPayDate(e.target.value)}
-                      className="flex-1 px-2 py-2 rounded-xl bg-[#0B1626] border border-slate-700 text-xs text-white"
+                      className="flex-1 px-2 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                     />
                     <button
                       type="submit"
@@ -738,7 +735,7 @@ export default function EstimatorModal({
                               `RECEIPT — ${branding.companyName}\nCustomer: ${customer?.name}\nJob: ${job.title}\nPaid: $${Number(p.amount).toLocaleString()} (${p.method}${p.checkNumber ? ` #${p.checkNumber}` : ''})\nRemaining Balance: $${fin.balanceDue.toLocaleString()}`
                             )
                           }
-                          className="inline-flex items-center gap-1 text-cyan-300 font-extrabold hover:underline"
+                          className="inline-flex items-center gap-1 text-theme-accent font-extrabold hover:underline"
                         >
                           <Receipt className="w-3.5 h-3.5" />
                           Send Receipt

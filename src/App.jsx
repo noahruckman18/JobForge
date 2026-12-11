@@ -13,6 +13,7 @@ import {
   exportDatabaseJson,
   queueJobForNeatbooksSync,
 } from './services/dataAdapter';
+import { applyThemeToDocument } from './utils/themeEngine';
 
 export default function App() {
   const [db, setDb] = useState(() => loadDatabase());
@@ -30,6 +31,10 @@ export default function App() {
   useEffect(() => {
     saveDatabase(db);
   }, [db]);
+
+  useEffect(() => {
+    applyThemeToDocument(db.branding);
+  }, [db.branding]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -278,7 +283,7 @@ export default function App() {
   const estimatorJob = db.jobs.find((j) => j.id === estimatorJobId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070F1B] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-theme-bg text-slate-100">
       <HeaderBar
         branding={db.branding}
         searchQuery={searchQuery}
@@ -290,7 +295,7 @@ export default function App() {
         onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
         onExportBackup={() => exportDatabaseJson(db)}
         onResetDemo={() => {
-          if (window.confirm('Reset sample Velox Exteriors demo data?')) {
+          if (window.confirm('Reset sample Velox Exteriors demo data & theme?')) {
             const fresh = resetDemoDatabase();
             setDb(fresh);
             setSelectedJobId(fresh.jobs[0]?.id || null);
@@ -307,7 +312,6 @@ export default function App() {
           branding={db.branding}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
           onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
-          accentColor={db.branding.accentColor}
         />
 
         <SplitKanbanBoard
@@ -324,7 +328,6 @@ export default function App() {
           isInspectorOpen={isInspectorOpen}
           setIsInspectorOpen={setIsInspectorOpen}
           branding={db.branding}
-          accentColor={db.branding.accentColor}
         />
 
         {selectedJob && (
@@ -344,7 +347,6 @@ export default function App() {
             onOpenEstimator={(id) => setEstimatorJobId(id)}
             onCreateNewJobAtProperty={handleCreateNewJobAtProperty}
             isOnline={isOnline}
-            branding={db.branding}
           />
         )}
       </div>
@@ -356,7 +358,6 @@ export default function App() {
         properties={db.properties}
         serviceTemplates={db.serviceTemplates}
         onCreateLead={handleCreateLead}
-        accentColor={db.branding.accentColor}
       />
 
       {estimatorJob && (

@@ -14,7 +14,6 @@ export default function LeftDockRail({
   branding,
   onOpenQuickLead,
   onOpenSuperAdmin,
-  accentColor,
 }) {
   const activeCount = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed').length;
   const holdLostCount = jobs.filter((j) => Boolean(j.holdStatus)).length;
@@ -49,12 +48,11 @@ export default function LeftDockRail({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col items-center w-[72px] shrink-0 bg-[#0B1626] border-r border-cyan-500/15 py-4 gap-3 select-none">
+    <aside className="hidden md:flex flex-col items-center w-[72px] shrink-0 bg-theme-surface border-r border-white/10 py-4 gap-3 select-none">
       <button
         onClick={onOpenQuickLead}
         title="New Lead (<60s)"
-        className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 transition mb-1"
-        style={{ backgroundColor: accentColor || '#00B4D8' }}
+        className="w-11 h-11 rounded-xl flex items-center justify-center bg-theme-accent text-theme-accentText shadow-lg hover:brightness-110 transition mb-1"
       >
         <PlusCircle className="w-5 h-5 stroke-[2.25]" />
       </button>
@@ -69,8 +67,8 @@ export default function LeftDockRail({
             title={item.label}
             className={`relative group w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
               active
-                ? 'bg-[#152742] text-[#00B4D8] ring-1 ring-[#00B4D8]/40 shadow-inner'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-[#0F1E33]'
+                ? 'bg-theme-card text-theme-accent ring-1 ring-theme-accent/50 shadow-inner'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-theme-card/60'
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -79,8 +77,8 @@ export default function LeftDockRail({
               <span
                 className={`absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center ${
                   active
-                    ? 'bg-[#00B4D8] text-slate-950'
-                    : 'bg-slate-800 text-slate-300 border border-slate-700'
+                    ? 'bg-theme-accent text-theme-accentText'
+                    : 'bg-theme-card text-slate-300 border border-white/15'
                 }`}
               >
                 {item.badge}
@@ -96,17 +94,17 @@ export default function LeftDockRail({
         title={`Engineered by ${branding?.developerName || 'NTB Development'} — ${
           branding?.developerTagline || 'Web & Software Engineering'
         }`}
-        className="mt-auto pt-3 border-t border-slate-800/90 w-full flex flex-col items-center gap-1.5 group px-1.5 opacity-80 hover:opacity-100 transition"
+        className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-1.5 group px-1.5 opacity-80 hover:opacity-100 transition"
       >
-        <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#0F1E33] border border-cyan-500/25 group-hover:border-[#00B4D8] transition shadow-sm flex items-center justify-center">
+        <div className="w-8 h-8 rounded-lg overflow-hidden bg-theme-card border border-white/15 group-hover:border-theme-accent transition shadow-sm flex items-center justify-center">
           <img
             src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
             alt={branding?.developerName || 'NTB Development'}
-            className="w-full h-full object-contain"
+            className="w-full h-full object-cover"
           />
         </div>
         <div className="text-center leading-none">
-          <span className="block text-[8px] font-extrabold tracking-wider uppercase text-slate-400 group-hover:text-cyan-300 transition">
+          <span className="block text-[8px] font-extrabold tracking-wider uppercase text-slate-400 group-hover:text-theme-accent transition">
             NTB
           </span>
           <span className="block text-[7px] font-semibold tracking-tight text-slate-500 group-hover:text-slate-300 mt-0.5">

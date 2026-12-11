@@ -3,7 +3,7 @@ import {
   Search,
   Plus,
   Download,
-  ShieldCheck,
+  Palette,
   RotateCcw,
   Wifi,
   WifiOff,
@@ -43,24 +43,22 @@ export default function HeaderBar({
   };
 
   return (
-    <header
-      className="sticky top-0 z-30 border-b border-cyan-500/15 backdrop-blur-xl"
-      style={{ backgroundColor: branding.primaryColor || '#0B1626' }}
-    >
+    <header className="sticky top-0 z-30 bg-theme-surface border-b border-white/10 backdrop-blur-xl">
       <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        {/* Brand Identity */}
+        {/* Brand Identity (Uses clean monogram badge until custom logo is uploaded in Brand Studio) */}
         <div className="flex items-center gap-3">
           {branding.logoDataUrl ? (
             <img
               src={branding.logoDataUrl}
               alt={branding.companyName}
-              className="h-9 w-9 rounded-xl object-contain bg-white p-1 ring-1 ring-cyan-400/30"
+              className="h-9 w-9 rounded-xl object-contain bg-white p-1 ring-1 ring-white/20"
             />
           ) : (
             <div
-              className="h-9 w-9 rounded-xl flex items-center justify-center font-extrabold text-sm tracking-tight text-slate-950 shadow-md shadow-cyan-500/20"
+              className="h-9 w-9 rounded-xl flex items-center justify-center font-black text-sm tracking-tight shadow-md ring-1 ring-white/15"
               style={{
-                background: `linear-gradient(135deg, ${branding.accentColor || '#00B4D8'}, #38BDF8)`,
+                background: `linear-gradient(135deg, ${branding.accentColor}, ${branding.secondaryColor})`,
+                color: '#FFFFFF',
               }}
             >
               {branding.logoText || 'VE'}
@@ -73,7 +71,10 @@ export default function HeaderBar({
                 {branding.platformName}
               </span>
               <span className="text-slate-600">|</span>
-              <span className="font-semibold text-xs sm:text-sm text-cyan-300">
+              <span
+                className="font-bold text-xs sm:text-sm"
+                style={{ color: branding.accentColor }}
+              >
                 {branding.companyName}
               </span>
               <span
@@ -96,11 +97,14 @@ export default function HeaderBar({
             onClick={() => toggleFilter('new_leads')}
             className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
               todayFilter === 'new_leads'
-                ? 'bg-[#00B4D8] text-slate-950 border-[#00B4D8]'
-                : 'bg-[#0F1E33] text-slate-300 border-slate-700/70 hover:border-cyan-500/40'
+                ? 'bg-theme-accent text-theme-accentText border-theme-accent'
+                : 'bg-theme-card text-slate-300 border-white/10 hover:border-white/25'
             }`}
           >
-            <Sparkles className="w-3 h-3 text-cyan-400" />
+            <Sparkles
+              className="w-3 h-3"
+              style={{ color: todayFilter === 'new_leads' ? 'currentColor' : branding.accentColor }}
+            />
             <span>New Leads ({newLeadsCount})</span>
           </button>
 
@@ -108,8 +112,8 @@ export default function HeaderBar({
             onClick={() => toggleFilter('visits_today')}
             className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
               todayFilter === 'visits_today'
-                ? 'bg-[#00B4D8] text-slate-950 border-[#00B4D8]'
-                : 'bg-[#0F1E33] text-slate-300 border-slate-700/70 hover:border-cyan-500/40'
+                ? 'bg-theme-accent text-theme-accentText border-theme-accent'
+                : 'bg-theme-card text-slate-300 border-white/10 hover:border-white/25'
             }`}
           >
             <Calendar className="w-3 h-3 text-indigo-400" />
@@ -120,11 +124,14 @@ export default function HeaderBar({
             onClick={() => toggleFilter('due_today')}
             className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
               todayFilter === 'due_today'
-                ? 'bg-amber-400 text-slate-950 border-amber-400'
-                : 'bg-[#0F1E33] text-slate-300 border-slate-700/70 hover:border-amber-400/40'
+                ? 'bg-theme-accent text-theme-accentText border-theme-accent'
+                : 'bg-theme-card text-slate-300 border-white/10 hover:border-white/25'
             }`}
           >
-            <Clock className="w-3 h-3 text-amber-400" />
+            <Clock
+              className="w-3 h-3"
+              style={{ color: todayFilter === 'due_today' ? 'currentColor' : branding.accentColor }}
+            />
             <span>Due Today ({dueTodayCount})</span>
           </button>
 
@@ -132,13 +139,23 @@ export default function HeaderBar({
             onClick={() => toggleFilter('overdue')}
             className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
               todayFilter === 'overdue'
-                ? 'bg-rose-500 text-white border-rose-500'
+                ? 'text-white border-transparent'
                 : overdueCount > 0
-                ? 'bg-rose-950/60 text-rose-300 border-rose-500/40 hover:border-rose-400'
-                : 'bg-[#0F1E33] text-slate-400 border-slate-700/70'
+                ? 'bg-theme-card text-rose-200 border-white/15 hover:border-white/30'
+                : 'bg-theme-card text-slate-400 border-white/10'
             }`}
+            style={
+              todayFilter === 'overdue'
+                ? { backgroundColor: branding.secondaryColor }
+                : overdueCount > 0
+                ? { borderColor: `${branding.secondaryColor}80` }
+                : {}
+            }
           >
-            <AlertTriangle className="w-3 h-3 text-rose-400" />
+            <AlertTriangle
+              className="w-3 h-3"
+              style={{ color: todayFilter === 'overdue' ? '#FFFFFF' : branding.secondaryColor }}
+            />
             <span>Overdue ({overdueCount})</span>
           </button>
         </div>
@@ -152,14 +169,13 @@ export default function HeaderBar({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, phone, address..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#0F1E33] border border-slate-700/80 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00B4D8] transition"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-theme-card border border-white/10 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-theme-accent transition"
             />
           </div>
 
           <button
             onClick={onOpenQuickLead}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-extrabold text-xs text-slate-950 shadow-md shadow-cyan-500/20 hover:brightness-110 active:scale-[0.98] transition"
-            style={{ backgroundColor: branding.accentColor || '#00B4D8' }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-extrabold text-xs bg-theme-accent text-theme-accentText shadow-md hover:brightness-110 active:scale-[0.98] transition"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Quick Lead</span>
@@ -168,7 +184,7 @@ export default function HeaderBar({
           <button
             onClick={onExportBackup}
             title="Export JSON Backup"
-            className="p-2 rounded-xl bg-[#0F1E33] hover:bg-[#152742] border border-slate-700/70 text-slate-300 hover:text-white transition hidden sm:inline-flex"
+            className="p-2 rounded-xl bg-theme-card hover:brightness-125 border border-white/10 text-slate-300 hover:text-white transition hidden sm:inline-flex"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
@@ -176,18 +192,18 @@ export default function HeaderBar({
           <button
             onClick={onResetDemo}
             title="Reset Sample Data"
-            className="p-2 rounded-xl bg-[#0F1E33] hover:bg-[#152742] border border-slate-700/70 text-slate-300 hover:text-white transition hidden md:inline-flex"
+            className="p-2 rounded-xl bg-theme-card hover:brightness-125 border border-white/10 text-slate-300 hover:text-white transition hidden md:inline-flex"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
 
           <button
             onClick={onOpenSuperAdmin}
-            title="White-Label & Template Settings"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0F1E33] hover:bg-[#152742] border border-slate-700/70 text-xs font-bold text-cyan-300 transition"
+            title="Customize Logo, Colors & Templates"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-theme-card hover:brightness-125 border border-white/15 text-xs font-bold text-theme-accent transition"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Admin</span>
+            <Palette className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Theme / Admin</span>
           </button>
         </div>
       </div>

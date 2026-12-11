@@ -1,7 +1,9 @@
-# JobForge CRM — Ocean Crest Split-Pane Workspace (v3.1)
+# JobForge CRM — Dynamic White-Label Split-Pane Workspace (v4.0)
 
 Built for **Velox Exteriors** and engineered by **NTB Development**.
 
-## Included NTB Development Brand Assets
-- `public/ntb-logo.svg` — Clean vector NTB Development monogram & wordmark matching your official brand palette (`#0F172A`, `#00D2FF`, `#14B8A6`) so it renders razor-sharp on the Ocean Crest dark navy background.
-- You can also swap in your `ntb-app-icon-color.jpeg` or `ntb-development-white.jpeg` file into `public/` or via the Admin modal at any time.
+## Key Features in v4.0
+- **Default Sample Palette:** Inspired by Velox Exteriors' Cheetah Gold (`#FFA500`), Crimson Red (`#E10600`), and Jet Obsidian (`#090B0E` / `#11141B` / `#181D27`) — using clean `VE` monogram badges until you are ready to upload the final logo file.
+- **Automatic Logo Color Extractor (`src/utils/colorExtractor.js`):** Upload any contractor logo inside **Admin** to automatically extract its dominant brand palette, generate clickable color swatches, and reskin the entire CRM with automatic contrast-safe button text.
+- **Full Custom Theme Studio (`SuperAdminModal.jsx`):** Includes 6 one-click presets + 5 live color pickers (Canvas Background, Panels, Cards, Primary Accent, Secondary Highlight).
+- **NTB Development Attribution:** Configured to display `./ntb-app-icon-color.jpeg` in the bottom-left utility dock and mobile footer.

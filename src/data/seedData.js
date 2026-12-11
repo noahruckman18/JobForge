@@ -14,10 +14,10 @@ export const STAGE_ACCENTS = {
   'New Lead': '#38BDF8',
   'Visit Scheduled': '#818CF8',
   'Estimate Needed': '#FBBF24',
-  'Estimate Sent': '#00B4D8',
+  'Estimate Sent': '#FFA500',
   'Approved': '#34D399',
   'Work Scheduled': '#22D3EE',
-  'In Progress': '#FB923C',
+  'In Progress': '#E10600',
   'Work Complete / Awaiting Payment': '#F472B6',
   'Paid & Closed': '#10B981',
 };
@@ -49,16 +49,22 @@ export const PHOTO_CHECKLIST_ITEMS = [
   { id: 'cleanup', label: 'Final Cleanup & Magnet Sweep' },
 ];
 
+// Default sample theme uses Velox Exteriors' Cheetah Gold (#FFA500), Crimson (#E10600),
+// and Obsidian Dark (#090B0E / #11141B / #181D27) without embedding the logo file yet.
 export const INITIAL_BRANDING = {
   platformName: 'JobForge',
   companyName: 'Velox Exteriors',
   ownerName: 'Leonel',
   phone: '(555) 890-4412',
   email: 'leonel@veloxexteriors.com',
-  primaryColor: '#0B1626',
-  accentColor: '#00B4D8',
+  bgColor: '#090B0E',
+  primaryColor: '#11141B',
+  cardColor: '#181D27',
+  accentColor: '#FFA500',
+  secondaryColor: '#E10600',
   logoText: 'VE',
   logoDataUrl: '',
+  extractedSwatches: ['#FFA500', '#E10600', '#11141B', '#F8FAFC'],
   developerName: 'NTB Development',
   developerTagline: 'Web & Software Engineering',
   developerLogoUrl: './ntb-app-icon-color.jpeg',
