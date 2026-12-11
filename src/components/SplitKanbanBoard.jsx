@@ -232,7 +232,7 @@ export default function SplitKanbanBoard({
       <div className="md:hidden px-4 py-2 bg-[#0B1626] border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
         <div className="flex items-center gap-2">
           <img
-            src={branding?.developerLogoUrl || './ntb-logo.svg'}
+            src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
             alt={branding?.developerName || 'NTB Development'}
             className="w-4 h-4 rounded object-contain"
           />
