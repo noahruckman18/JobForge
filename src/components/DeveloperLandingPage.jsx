@@ -59,25 +59,11 @@ const INQUIRY_OPTIONS = [
 export default function DeveloperLandingPage({ onBackToWorkspace }) {
   return (
     <div className="min-h-screen bg-[#070D17] text-slate-100 flex flex-col">
-      {/* Strictly NTB-Branded Full-Width Top Banner + Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-[#0B1220]/95 backdrop-blur-xl border-b border-[#00D2FF]/25 shadow-xl">
-        {/* Full-Width Stretched NTB Logo Banner */}
-        <div className="w-full bg-[#0B1220] border-b border-white/10">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-2">
-            <div className="w-full rounded-2xl overflow-hidden bg-[#0F172A] border border-[#00D2FF]/30 shadow-lg shadow-cyan-500/10 flex items-center justify-center">
-              <img
-                src="./ntb-enterprises-color.jpeg"
-                alt="NTB Enterprise LLC"
-                className="w-full h-24 sm:h-36 md:h-44 object-contain"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Sub-Bar with NTB Enterprise LLC title & Back button */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      {/* Top Navigation Bar (Swapped above the hero logo, strictly NTB-branded) */}
+      <header className="sticky top-0 z-30 bg-[#08101C]/90 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00D2FF] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#00D2FF]" />
             <span className="text-sm sm:text-base font-extrabold tracking-wide text-[#00D2FF]">
               NTB Enterprise LLC
             </span>
@@ -94,7 +80,16 @@ export default function DeveloperLandingPage({ onBackToWorkspace }) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 sm:pt-10 pb-12 space-y-8 sm:space-y-10">
+        {/* Centered Transparent NTB Enterprises LLC Logo (No box, no seam, blends straight into page background) */}
+        <div className="w-full flex items-center justify-center pt-1 pb-2">
+          <img
+            src="./ntb-enterprises-transparent.png"
+            alt="NTB Enterprises LLC"
+            className="h-24 sm:h-32 md:h-36 w-auto max-w-[90%] object-contain select-none"
+          />
+        </div>
+
         <section className="rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#111D33] to-[#0B1220] border border-[#00D2FF]/25 p-6 sm:p-10 shadow-2xl relative overflow-hidden">
           <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#00D2FF]/10 blur-3xl pointer-events-none" />
           <div className="absolute -left-24 -bottom-24 w-72 h-72 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
