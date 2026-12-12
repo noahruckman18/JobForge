@@ -61,23 +61,23 @@ export default function DeveloperLandingPage({ onBackToWorkspace }) {
     <div className="min-h-screen bg-[#070D17] text-slate-100 flex flex-col">
       {/* Strictly NTB-Branded Top Bar (Never overridden by client theme tokens) */}
       <header className="sticky top-0 z-30 bg-[#0B1220]/95 backdrop-blur-xl border-b border-[#00D2FF]/20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
             <img
               src="./ntb-enterprises-color.jpeg"
               alt="NTB Enterprises LLC"
-              className="h-10 sm:h-11 w-auto rounded-lg object-contain bg-[#0F172A] px-2 py-1 border border-[#00D2FF]/25"
+              className="h-16 sm:h-20 w-auto rounded-xl object-contain bg-[#0F172A] px-3.5 py-2 border border-[#00D2FF]/35 shadow-lg shadow-cyan-500/15"
             />
-            <div className="hidden sm:block h-6 w-px bg-white/10" />
-            <span className="hidden sm:inline-block text-xs font-bold tracking-wide text-[#00D2FF]">
-              NTB Development &amp; NTB Financial
+            <div className="hidden sm:block h-9 w-px bg-white/15" />
+            <span className="hidden sm:inline-block text-sm sm:text-base font-extrabold tracking-wide text-[#00D2FF]">
+              Enterprise LLC
             </span>
           </div>
 
           <button
             type="button"
             onClick={onBackToWorkspace}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111A2E] hover:bg-[#182440] border border-white/15 text-xs font-extrabold text-white transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#111A2E] hover:bg-[#182440] border border-white/15 text-xs font-extrabold text-white transition shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#00D2FF]" />
             <span>Back to CRM Workspace</span>
@@ -190,13 +190,14 @@ export default function DeveloperLandingPage({ onBackToWorkspace }) {
         </section>
       </main>
 
+      {/* Footer with explicit ntb-app-icon-color.jpeg */}
       <footer className="border-t border-white/10 bg-[#0B1220] py-5 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <img
               src="./ntb-app-icon-color.jpeg"
               alt="NTB Enterprises LLC"
-              className="w-6 h-6 rounded-md object-cover"
+              className="w-8 h-8 rounded-lg object-cover border border-[#00D2FF]/30"
             />
             <span>
               &copy; {new Date().getFullYear()} <strong className="text-white">NTB Enterprises LLC</strong> • NTB Development &amp; NTB Financial

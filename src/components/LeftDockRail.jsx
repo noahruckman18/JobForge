@@ -96,7 +96,7 @@ export default function LeftDockRail({
       >
         <div className="w-9 h-9 rounded-xl overflow-hidden bg-theme-card border border-cyan-400/25 group-hover:border-[#00D2FF] group-hover:shadow-md group-hover:shadow-cyan-500/20 transition flex items-center justify-center">
           <img
-            src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
+            src={'./ntb-app-icon-color.jpeg'}
             alt="NTB Development"
             className="w-full h-full object-cover"
           />

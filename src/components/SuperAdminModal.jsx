@@ -109,7 +109,7 @@ export default function SuperAdminModal({
           <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
-                src={branding.developerLogoUrl || './ntb-app-icon-color.jpeg'}
+                src={'./ntb-app-icon-color.jpeg'}
                 alt="NTB Development"
                 className="w-10 h-10 rounded-xl object-cover bg-theme-card border border-white/15"
               />

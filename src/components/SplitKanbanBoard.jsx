@@ -235,7 +235,7 @@ export default function SplitKanbanBoard({
       >
         <div className="flex items-center gap-2">
           <img
-            src={branding?.developerLogoUrl || './ntb-app-icon-color.jpeg'}
+            src={'./ntb-app-icon-color.jpeg'}
             alt="NTB Development"
             className="w-5 h-5 rounded object-cover"
           />
