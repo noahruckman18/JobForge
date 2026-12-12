@@ -39,8 +39,8 @@ export function applyThemeToDocument(branding) {
 
 export const THEME_PRESETS = [
   {
-    id: 'velox-gold-crimson',
-    name: 'Velox Cheetah Gold & Crimson (Default)',
+    id: 'amber-crimson-obsidian',
+    name: 'Amber Gold & Crimson',
     bgColor: '#090B0E',
     primaryColor: '#11141B',
     cardColor: '#181D27',
@@ -48,8 +48,8 @@ export const THEME_PRESETS = [
     secondaryColor: '#E10600',
   },
   {
-    id: 'ocean-crest',
-    name: 'Ocean Crest Navy & Cyan',
+    id: 'ntb-development',
+    name: 'NTB Development',
     bgColor: '#070F1B',
     primaryColor: '#0B1626',
     cardColor: '#0F1E33',
@@ -58,7 +58,7 @@ export const THEME_PRESETS = [
   },
   {
     id: 'cyber-slate',
-    name: 'Cyber Slate & Electric Orange',
+    name: 'Cyber Slate & Magma',
     bgColor: '#0A0D12',
     primaryColor: '#11161F',
     cardColor: '#171E2B',
@@ -66,8 +66,8 @@ export const THEME_PRESETS = [
     secondaryColor: '#00F2FE',
   },
   {
-    id: 'highland-forest',
-    name: 'Highland Forest & Cedar',
+    id: 'highland-timber',
+    name: 'Highland Timber & Cedar',
     bgColor: '#08140E',
     primaryColor: '#0E2419',
     cardColor: '#143324',
@@ -75,8 +75,8 @@ export const THEME_PRESETS = [
     secondaryColor: '#10B981',
   },
   {
-    id: 'royal-roofer',
-    name: 'Royal Navy & Copper Gold',
+    id: 'sovereign-copper',
+    name: 'Sovereign Navy & Copper',
     bgColor: '#081221',
     primaryColor: '#102A43',
     cardColor: '#183A5A',
@@ -84,8 +84,8 @@ export const THEME_PRESETS = [
     secondaryColor: '#3B82F6',
   },
   {
-    id: 'neon-pitch',
-    name: 'Asphalt Black & High-Vis Volt',
+    id: 'high-vis-volt',
+    name: 'Asphalt & High-Vis Volt',
     bgColor: '#090C10',
     primaryColor: '#111827',
     cardColor: '#1F2937',

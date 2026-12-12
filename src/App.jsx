@@ -7,6 +7,7 @@ import QuickLeadModal from './components/QuickLeadModal';
 import EstimatorModal from './components/EstimatorModal';
 import SuperAdminModal from './components/SuperAdminModal';
 import DeveloperInfoModal from './components/DeveloperInfoModal';
+import DeveloperLandingPage from './components/DeveloperLandingPage';
 import {
   loadDatabase,
   saveDatabase,
@@ -21,6 +22,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [todayFilter, setTodayFilter] = useState('all');
   const [boardView, setBoardView] = useState('pipeline');
+  const [activePage, setActivePage] = useState('workspace');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false);
@@ -281,6 +283,17 @@ export default function App() {
     setIsInspectorOpen(true);
   };
 
+  if (activePage === 'ntb_inquiry') {
+    return (
+      <DeveloperLandingPage
+        onBackToWorkspace={() => {
+          setActivePage('workspace');
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
+
   const selectedJob = db.jobs.find((j) => j.id === selectedJobId) || db.jobs[0];
   const estimatorJob = db.jobs.find((j) => j.id === estimatorJobId);
 
@@ -297,7 +310,7 @@ export default function App() {
         onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
         onExportBackup={() => exportDatabaseJson(db)}
         onResetDemo={() => {
-          if (window.confirm('Reset sample Velox Exteriors demo data & theme?')) {
+          if (window.confirm('Reset sample demo data & theme?')) {
             const fresh = resetDemoDatabase();
             setDb(fresh);
             setSelectedJobId(fresh.jobs[0]?.id || null);
@@ -389,8 +402,11 @@ export default function App() {
       <DeveloperInfoModal
         isOpen={isDeveloperInfoOpen}
         onClose={() => setIsDeveloperInfoOpen(false)}
-        branding={db.branding}
         onOpenBrandStudio={() => setIsSuperAdminOpen(true)}
+        onOpenInquiryPage={() => {
+          setActivePage('ntb_inquiry');
+          window.scrollTo(0, 0);
+        }}
       />
     </div>
   );
