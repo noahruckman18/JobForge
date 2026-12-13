@@ -1,8 +1,8 @@
-name: Deploy JobForge Preview to GitHub Pages
+name: Deploy JobForge Continuous Dev Preview
 
 on:
   push:
-    branches: [main, master]
+    branches: [dev-full-suite]
   workflow_dispatch:
 
 permissions:
