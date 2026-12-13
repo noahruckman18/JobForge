@@ -22,6 +22,21 @@ export const STAGE_ACCENTS = {
   'Paid & Closed': '#10B981',
 };
 
+export const CREW_OPTIONS = [
+  'Unassigned',
+  'Crew A — Tear-Off & Shingles',
+  'Crew B — Repairs & Flashing',
+  'Crew C — Seamless Gutters & Siding',
+  'Owner Inspection / Sales',
+];
+
+export const EXPENSE_CATEGORIES = [
+  'Materials',
+  'Subcontractor Labor',
+  'Dumpster / Disposal',
+  'Permits / Other',
+];
+
 export const HOLD_STATUSES = ['On Hold', 'Lost'];
 
 export const LEAD_SOURCES = [
@@ -126,6 +141,7 @@ export const INITIAL_SERVICE_TEMPLATES = [
 
 const todayStr = new Date().toISOString().split('T')[0];
 const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+const inTwoDays = new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0];
 const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
 
 export const INITIAL_CUSTOMERS = [
@@ -221,6 +237,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Follow up on signed proposal',
     nextActionDue: todayStr,
+    scheduledDate: inTwoDays,
+    assignedCrew: 'Crew A — Tear-Off & Shingles',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: false,
@@ -292,6 +310,7 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
+    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },
@@ -305,6 +324,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Completed — Warranty active',
     nextActionDue: '2024-09-14',
+    scheduledDate: '2024-09-14',
+    assignedCrew: 'Crew B — Repairs & Flashing',
     depositChecked: true,
     materialsChecked: true,
     isInsurance: false,
@@ -366,6 +387,24 @@ export const INITIAL_JOBS = [
       signedAt: '2024-09-12',
       changeOrders: [],
     },
+    actualExpenses: [
+      {
+        id: 'exp-1',
+        vendor: 'ABC Supply Co.',
+        category: 'Materials',
+        amount: 108,
+        date: '2024-09-13',
+        notes: 'Step flashing coil + pipe boot',
+      },
+      {
+        id: 'exp-2',
+        vendor: 'R. Morales Repair Tech',
+        category: 'Subcontractor Labor',
+        amount: 180,
+        date: '2024-09-14',
+        notes: 'Half-day chimney seal & flash',
+      },
+    ],
     payments: [
       {
         id: 'pay-1',
@@ -387,6 +426,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Call back & confirm morning inspection',
     nextActionDue: todayStr,
+    scheduledDate: todayStr,
+    assignedCrew: 'Owner Inspection / Sales',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: false,
@@ -411,6 +452,7 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
+    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },
@@ -424,6 +466,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Confirm material drop date with builder',
     nextActionDue: tomorrow,
+    scheduledDate: tomorrow,
+    assignedCrew: 'Crew C — Seamless Gutters & Siding',
     depositChecked: true,
     materialsChecked: true,
     isInsurance: false,
@@ -476,6 +520,16 @@ export const INITIAL_JOBS = [
       signedAt: '2026-12-06',
       changeOrders: [],
     },
+    actualExpenses: [
+      {
+        id: 'exp-3',
+        vendor: 'Beacon Building Products',
+        category: 'Materials',
+        amount: 495,
+        date: '2026-12-07',
+        notes: 'Trim coil & stainless siding nails',
+      },
+    ],
     payments: [
       {
         id: 'pay-2',
@@ -497,6 +551,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'On-site roof measurement & photo checklist',
     nextActionDue: yesterday,
+    scheduledDate: todayStr,
+    assignedCrew: 'Owner Inspection / Sales',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: true,
@@ -521,6 +577,7 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
+    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },

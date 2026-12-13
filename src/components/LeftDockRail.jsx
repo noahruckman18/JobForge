@@ -1,18 +1,21 @@
 import React from 'react';
 import {
   LayoutGrid,
+  Calendar,
   PauseCircle,
   ShieldAlert,
   CheckCircle2,
   PlusCircle,
+  ArrowLeftRight,
 } from 'lucide-react';
 
 export default function LeftDockRail({
   boardView,
   setBoardView,
   jobs,
-  branding,
+  outboxCount,
   onOpenQuickLead,
+  onOpenNeatbooksSync,
   onOpenDeveloperInfo,
 }) {
   const activeCount = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed').length;
@@ -26,6 +29,12 @@ export default function LeftDockRail({
       label: 'Pipeline',
       icon: LayoutGrid,
       badge: activeCount,
+    },
+    {
+      id: 'schedule',
+      label: 'Schedule',
+      icon: Calendar,
+      badge: 0,
     },
     {
       id: 'insurance',
@@ -48,7 +57,7 @@ export default function LeftDockRail({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-4 gap-3 select-none">
+    <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-3.5 gap-2.5 select-none">
       <button
         onClick={onOpenQuickLead}
         title="New Lead (<60s)"
@@ -87,6 +96,21 @@ export default function LeftDockRail({
           </button>
         );
       })}
+
+      {/* Neatbooks Sync Outbox Button */}
+      <button
+        onClick={onOpenNeatbooksSync}
+        title="Neatbooks Verification Tunnel & Sync Outbox"
+        className="relative group w-14 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 text-emerald-400 hover:bg-emerald-950/40 border border-emerald-500/20 transition mt-1"
+      >
+        <ArrowLeftRight className="w-4 h-4" />
+        <span className="text-[9px] font-bold tracking-tight">Neatbooks</span>
+        {outboxCount > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center bg-emerald-400 text-slate-950">
+            {outboxCount}
+          </span>
+        )}
+      </button>
 
       {/* Bottom-Left Clickable NTB Development Signature Badge */}
       <button
