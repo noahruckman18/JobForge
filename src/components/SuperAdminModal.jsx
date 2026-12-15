@@ -8,6 +8,7 @@ import {
   Upload,
   Check,
   Wand2,
+  PlayCircle,
 } from 'lucide-react';
 import { THEME_PRESETS } from '../utils/themeEngine';
 import { extractColorsFromLogo } from '../utils/colorExtractor';
@@ -19,6 +20,7 @@ export default function SuperAdminModal({
   setBranding,
   serviceTemplates,
   setServiceTemplates,
+  onRerunTutorial,
 }) {
   const [selectedTplId, setSelectedTplId] = useState(serviceTemplates[0]?.id || '');
   const [isExtracting, setIsExtracting] = useState(false);
@@ -93,7 +95,7 @@ export default function SuperAdminModal({
                 Brand Theme Studio &amp; Developer Controls
               </h2>
               <p className="text-[11px] text-slate-400">
-                Upload any contractor logo to auto-extract colors, or customize every theme token
+                Upload any contractor logo to auto-extract colors, edit templates, or rerun the walkthrough
               </p>
             </div>
           </div>
@@ -106,7 +108,8 @@ export default function SuperAdminModal({
         </div>
 
         <div className="p-5 space-y-6">
-          <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex items-center justify-between gap-3">
+          {/* Developer & Tutorial Walkthrough Banner */}
+          <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 src={'./ntb-app-icon-color.jpeg'}
@@ -115,14 +118,23 @@ export default function SuperAdminModal({
               />
               <div>
                 <p className="text-xs font-extrabold text-white">NTB Development</p>
-                <p className="text-[11px] text-theme-accent">
-                  Web &amp; Software Engineering • NTB Group
+                <p className="text-[11px] text-[#00D2FF]">
+                  Web &amp; Software Engineering • NTB Enterprise LLC
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">
-              White-Label Engine
-            </span>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onRerunTutorial();
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00D2FF]/15 hover:bg-[#00D2FF]/25 border border-[#00D2FF]/35 text-xs font-extrabold text-[#00D2FF] transition"
+            >
+              <PlayCircle className="w-4 h-4" />
+              <span>Rerun Setup Walkthrough</span>
+            </button>
           </div>
 
           <div className="space-y-4">

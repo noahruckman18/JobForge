@@ -12,11 +12,14 @@ import {
   FileText,
   Plus,
   Compass,
+  MessageSquare,
+  Users,
 } from 'lucide-react';
 import {
   PIPELINE_STAGES,
   HOLD_STATUSES,
   PHOTO_CHECKLIST_ITEMS,
+  CREW_OPTIONS,
 } from '../data/seedData';
 import { calculateJobFinancials } from '../services/dataAdapter';
 
@@ -34,6 +37,7 @@ export default function ContextInspectorPane({
   onOpenEstimator,
   onCreateNewJobAtProperty,
   isOnline,
+  branding,
 }) {
   const [inspectorTab, setInspectorTab] = useState('inspector');
   const [newNoteText, setNewNoteText] = useState('');
@@ -47,6 +51,25 @@ export default function ContextInspectorPane({
   const fin = calculateJobFinancials(job);
   const template = serviceTemplates.find((t) => t.id === job.serviceTemplateId);
   const sharedPhotos = (job.photos || []).filter((p) => p.shareWithHomeowner);
+
+  const firstName = customer?.name?.split(' ')[0] || 'there';
+  const shortAddr = property?.address?.split(',')[0] || 'your property';
+  const company = branding?.companyName || 'Velox Exteriors';
+
+  const smsTemplates = [
+    {
+      label: 'On My Way',
+      body: `Hi ${firstName}, this is ${company}. We're on our way to ${shortAddr} for your roof/exterior inspection!`,
+    },
+    {
+      label: 'Quote Ready',
+      body: `Hi ${firstName}, your ${company} proposal for ${job.title} ($${fin.contractTotal.toLocaleString()}) is ready to review. Let me know if you have any questions!`,
+    },
+    {
+      label: 'Material Drop',
+      body: `Hi ${firstName}, quick heads-up from ${company}: materials for your project at ${shortAddr} are scheduled to arrive ahead of our crew.`,
+    },
+  ];
 
   const handleAddNote = (e) => {
     e.preventDefault();
@@ -94,7 +117,7 @@ export default function ContextInspectorPane({
   };
 
   return (
-    <aside className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[410px] xl:w-[445px] shrink-0 bg-theme-surface border-l border-white/10 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
+    <aside className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[415px] xl:w-[450px] shrink-0 bg-theme-surface border-l border-white/10 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
       <div className="px-4 py-3.5 bg-theme-card border-b border-white/10 shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -188,7 +211,7 @@ export default function ContextInspectorPane({
                   'https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=900&q=80'
                 }
                 alt="Aerial roof view"
-                className="w-full h-40 object-cover opacity-90 group-hover:scale-[1.02] transition duration-300"
+                className="w-full h-36 object-cover opacity-90 group-hover:scale-[1.02] transition duration-300"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
               <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
@@ -211,6 +234,26 @@ export default function ContextInspectorPane({
               </div>
             </div>
 
+            {/* One-Tap Customer SMS Templates */}
+            <div className="bg-theme-card/85 p-3 rounded-2xl border border-white/10 space-y-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-theme-accent" />
+                One-Tap Customer Text Updates
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {smsTemplates.map((tpl) => (
+                  <a
+                    key={tpl.label}
+                    href={`sms:${customer?.phone || ''}?body=${encodeURIComponent(tpl.body)}`}
+                    className="px-2.5 py-1.5 rounded-lg bg-theme-surface hover:brightness-125 border border-white/15 text-[11px] font-bold text-slate-200 hover:text-theme-accent transition"
+                  >
+                    {tpl.label} &rarr;
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Pipeline Stage, Crew Assignment & Scheduling */}
             <div className="grid grid-cols-2 gap-2.5 bg-theme-card/85 p-3 rounded-2xl border border-white/10">
               <div>
                 <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
@@ -251,6 +294,37 @@ export default function ContextInspectorPane({
 
               <div className="col-span-2 grid grid-cols-3 gap-2">
                 <div className="col-span-2">
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1 flex items-center gap-1">
+                    <Users className="w-3 h-3 text-theme-accent" />
+                    Assigned Crew
+                  </label>
+                  <select
+                    value={job.assignedCrew || 'Unassigned'}
+                    onChange={(e) => onUpdateJob(job.id, { assignedCrew: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs font-semibold text-white"
+                  >
+                    {CREW_OPTIONS.map((crew) => (
+                      <option key={crew} value={crew}>
+                        {crew}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
+                    Install / Visit
+                  </label>
+                  <input
+                    type="date"
+                    value={job.scheduledDate || job.nextActionDue || ''}
+                    onChange={(e) => onUpdateJob(job.id, { scheduledDate: e.target.value })}
+                    className="w-full px-2 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="col-span-2 grid grid-cols-3 gap-2">
+                <div className="col-span-2">
                   <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
                     Next Action
                   </label>
@@ -263,13 +337,13 @@ export default function ContextInspectorPane({
                 </div>
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
-                    Due Date
+                    Follow-Up Due
                   </label>
                   <input
                     type="date"
                     value={job.nextActionDue || ''}
                     onChange={(e) => onUpdateJob(job.id, { nextActionDue: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
+                    className="w-full px-2 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                 </div>
               </div>
@@ -501,6 +575,7 @@ export default function ContextInspectorPane({
         )}
       </div>
 
+      {/* Bottom Sticky Quote & Customer Action Dock */}
       <div className="p-4 bg-theme-card border-t border-white/10 shrink-0 space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -513,7 +588,9 @@ export default function ContextInspectorPane({
               </span>
               {fin.contractTotal > 0 && (
                 <span className="text-[11px] font-bold text-emerald-400">
-                  (${fin.netProfit.toLocaleString()} est. profit)
+                  ($
+                  {(fin.hasActualExpenses ? fin.realNetProfit : fin.netProfit).toLocaleString()}{' '}
+                  {fin.hasActualExpenses ? 'real' : 'est.'} profit)
                 </span>
               )}
             </div>
