@@ -81,12 +81,12 @@ export default function DeveloperLandingPage({ onBackToWorkspace }) {
       </header>
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 sm:pt-10 pb-12 space-y-8 sm:space-y-10">
-        {/* Centered Transparent NTB Enterprises LLC Logo (Enlarged hero lockup) */}
-        <div className="w-full flex items-center justify-center pt-2 pb-3">
+        {/* Centered Transparent NTB Enterprises LLC Logo (No box, no seam, blends straight into page background) */}
+        <div className="w-full flex items-center justify-center pt-1 pb-2">
           <img
             src="./ntb-enterprises-transparent.png"
             alt="NTB Enterprises LLC"
-            className="h-32 sm:h-44 md:h-52 w-auto max-w-[92%] object-contain select-none"
+            className="h-24 sm:h-32 md:h-36 w-auto max-w-[90%] object-contain select-none"
           />
         </div>
 

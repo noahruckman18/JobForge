@@ -22,21 +22,6 @@ export const STAGE_ACCENTS = {
   'Paid & Closed': '#10B981',
 };
 
-export const CREW_OPTIONS = [
-  'Unassigned',
-  'Crew A — Tear-Off & Shingles',
-  'Crew B — Repairs & Flashing',
-  'Crew C — Seamless Gutters & Siding',
-  'Owner Inspection / Sales',
-];
-
-export const EXPENSE_CATEGORIES = [
-  'Materials',
-  'Subcontractor Labor',
-  'Dumpster / Disposal',
-  'Permits / Other',
-];
-
 export const HOLD_STATUSES = ['On Hold', 'Lost'];
 
 export const LEAD_SOURCES = [
@@ -141,7 +126,6 @@ export const INITIAL_SERVICE_TEMPLATES = [
 
 const todayStr = new Date().toISOString().split('T')[0];
 const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-const inTwoDays = new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0];
 const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
 
 export const INITIAL_CUSTOMERS = [
@@ -237,8 +221,6 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Follow up on signed proposal',
     nextActionDue: todayStr,
-    scheduledDate: inTwoDays,
-    assignedCrew: 'Crew A — Tear-Off & Shingles',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: false,
@@ -310,7 +292,6 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
-    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },
@@ -324,8 +305,6 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Completed — Warranty active',
     nextActionDue: '2024-09-14',
-    scheduledDate: '2024-09-14',
-    assignedCrew: 'Crew B — Repairs & Flashing',
     depositChecked: true,
     materialsChecked: true,
     isInsurance: false,
@@ -387,24 +366,6 @@ export const INITIAL_JOBS = [
       signedAt: '2024-09-12',
       changeOrders: [],
     },
-    actualExpenses: [
-      {
-        id: 'exp-1',
-        vendor: 'ABC Supply Co.',
-        category: 'Materials',
-        amount: 108,
-        date: '2024-09-13',
-        notes: 'Step flashing coil + pipe boot',
-      },
-      {
-        id: 'exp-2',
-        vendor: 'R. Morales Repair Tech',
-        category: 'Subcontractor Labor',
-        amount: 180,
-        date: '2024-09-14',
-        notes: 'Half-day chimney seal & flash',
-      },
-    ],
     payments: [
       {
         id: 'pay-1',
@@ -426,8 +387,6 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Call back & confirm morning inspection',
     nextActionDue: todayStr,
-    scheduledDate: todayStr,
-    assignedCrew: 'Owner Inspection / Sales',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: false,
@@ -452,7 +411,6 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
-    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },
@@ -466,8 +424,6 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Confirm material drop date with builder',
     nextActionDue: tomorrow,
-    scheduledDate: tomorrow,
-    assignedCrew: 'Crew C — Seamless Gutters & Siding',
     depositChecked: true,
     materialsChecked: true,
     isInsurance: false,
@@ -520,16 +476,6 @@ export const INITIAL_JOBS = [
       signedAt: '2026-12-06',
       changeOrders: [],
     },
-    actualExpenses: [
-      {
-        id: 'exp-3',
-        vendor: 'Beacon Building Products',
-        category: 'Materials',
-        amount: 495,
-        date: '2026-12-07',
-        notes: 'Trim coil & stainless siding nails',
-      },
-    ],
     payments: [
       {
         id: 'pay-2',
@@ -551,8 +497,6 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'On-site roof measurement & photo checklist',
     nextActionDue: yesterday,
-    scheduledDate: todayStr,
-    assignedCrew: 'Owner Inspection / Sales',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: true,
@@ -577,60 +521,7 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
-    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
-  },
-];
-
-
-export const INITIAL_EMAILS = [
-  {
-    id: 'em-1',
-    threadId: 'th-102',
-    jobId: 'job-102',
-    customerId: 'cust-1',
-    direction: 'inbound',
-    fromName: 'Marcus Vance',
-    fromEmail: 'mvance@example.com',
-    toEmail: 'leonel@veloxexteriors.com',
-    subject: 'Re: Full Architectural Roof & Seamless Gutters Proposal (#JOB-102)',
-    snippet: 'Hey Leonel, thanks for sending over the numbers. Quick question on the Class 4 shingle upgrade...',
-    body: 'Hey Leonel,\n\nThanks for sending over the numbers for 722 Birch Ln. Quick question on the Class 4 Impact-Resistant Shingle Upgrade (+$2,100) — does that usually qualify for a homeowner insurance discount, and how soon could Crew A get us on the schedule if we sign today?\n\nThanks,\nMarcus Vance',
-    date: 'Today, 10:14 AM',
-    unread: true,
-    labelName: 'JobForge',
-  },
-  {
-    id: 'em-2',
-    threadId: 'th-105',
-    jobId: 'job-105',
-    customerId: 'cust-4',
-    direction: 'inbound',
-    fromName: 'Trevor Vance (State Farm)',
-    fromEmail: 'trevor.adjuster@example.com',
-    toEmail: 'leonel@veloxexteriors.com',
-    subject: 'Claim #SF-882910-HAIL — 880 Pine St Roof & Gutter Photos',
-    snippet: 'Hi Leonel, I am assigned as the field adjuster for Mike & Amy Cole. Please send over your roof measurement & photo report...',
-    body: 'Hi Leonel,\n\nI am assigned as the field adjuster for Mike & Amy Cole (Claim #SF-882910-HAIL at 880 Pine St). Once you complete your on-site inspection today, please reply to this thread with your tear-off/ridge measurements and annotated shingle damage photos so we can review the scope.\n\nBest,\nTrevor Vance\nProperty Claims Adjuster | State Farm',
-    date: 'Yesterday, 4:42 PM',
-    unread: true,
-    labelName: 'JobForge',
-  },
-  {
-    id: 'em-3',
-    threadId: 'th-104',
-    jobId: 'job-104',
-    customerId: 'cust-3',
-    direction: 'outbound',
-    fromName: 'Leonel (Velox Exteriors)',
-    fromEmail: 'leonel@veloxexteriors.com',
-    toEmail: 'estimating@oakridgebuilders.com',
-    subject: 'Material Drop Confirmation — Oakridge Duplex Lot 4 (1904 Elm Rd)',
-    snippet: 'Hi D. Henderson, confirming deposit check #10892 ($4,345) cleared and Crew C is locked in...',
-    body: 'Hi D. Henderson,\n\nConfirming deposit check #10892 ($4,345) has been logged and Crew C is locked in for the duplex siding & fascia wrap at 1904 Elm Rd. Please make sure the siding pallets are staged on the driveway pad by 7:30 AM.\n\nBest,\nLeonel\nVelox Exteriors',
-    date: 'Dec 07, 2:15 PM',
-    unread: false,
-    labelName: 'JobForge',
   },
 ];

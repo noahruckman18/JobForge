@@ -8,14 +8,9 @@ import {
   Upload,
   Check,
   Wand2,
-  PlayCircle,
-  Mail,
-  FolderCheck,
-  Lock,
 } from 'lucide-react';
 import { THEME_PRESETS } from '../utils/themeEngine';
 import { extractColorsFromLogo } from '../utils/colorExtractor';
-import { getGmailConfig, saveGmailConfig } from '../services/gmailService';
 
 export default function SuperAdminModal({
   isOpen,
@@ -24,12 +19,9 @@ export default function SuperAdminModal({
   setBranding,
   serviceTemplates,
   setServiceTemplates,
-  onRerunTutorial,
 }) {
   const [selectedTplId, setSelectedTplId] = useState(serviceTemplates[0]?.id || '');
   const [isExtracting, setIsExtracting] = useState(false);
-  const [gmailCfg, setGmailCfg] = useState(() => getGmailConfig());
-  const [gmailSavedMsg, setGmailSavedMsg] = useState(false);
 
   if (!isOpen) return null;
 
@@ -101,7 +93,7 @@ export default function SuperAdminModal({
                 Brand Theme Studio &amp; Developer Controls
               </h2>
               <p className="text-[11px] text-slate-400">
-                Upload any contractor logo to auto-extract colors, edit templates, or rerun the walkthrough
+                Upload any contractor logo to auto-extract colors, or customize every theme token
               </p>
             </div>
           </div>
@@ -114,8 +106,7 @@ export default function SuperAdminModal({
         </div>
 
         <div className="p-5 space-y-6">
-          {/* Developer & Tutorial Walkthrough Banner */}
-          <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl bg-theme-bg border border-white/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 src={'./ntb-app-icon-color.jpeg'}
@@ -124,23 +115,14 @@ export default function SuperAdminModal({
               />
               <div>
                 <p className="text-xs font-extrabold text-white">NTB Development</p>
-                <p className="text-[11px] text-[#00D2FF]">
-                  Web &amp; Software Engineering • NTB Enterprise LLC
+                <p className="text-[11px] text-theme-accent">
+                  Web &amp; Software Engineering • NTB Group
                 </p>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onRerunTutorial();
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00D2FF]/15 hover:bg-[#00D2FF]/25 border border-[#00D2FF]/35 text-xs font-extrabold text-[#00D2FF] transition"
-            >
-              <PlayCircle className="w-4 h-4" />
-              <span>Rerun Setup Walkthrough</span>
-            </button>
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">
+              White-Label Engine
+            </span>
           </div>
 
           <div className="space-y-4">
@@ -418,85 +400,6 @@ export default function SuperAdminModal({
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Google Workspace Folder-Filtered Inbox Configuration (Testing & Live Mode Ready) */}
-          <div className="space-y-3 pt-4 border-t border-white/10">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Mail className="w-4 h-4 text-[#00D2FF]" />
-                <span>5. Google Workspace CRM Inbox (&ldquo;JobForge&rdquo; Folder Filter)</span>
-              </h3>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-extrabold text-emerald-300">
-                <Lock className="w-3 h-3" />
-                Zero Client Secrets Exposed
-              </span>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-theme-card border border-white/10 space-y-3">
-              <p className="text-xs text-slate-300 leading-relaxed">
-                JobForge creates and watches only a dedicated{' '}
-                <strong className="text-white">&ldquo;{gmailCfg.labelName || 'JobForge'}&rdquo;</strong>{' '}
-                folder label inside the contractor&apos;s Google Workspace account. Unlabeled personal
-                or internal emails never enter the CRM.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    Google Cloud OAuth 2.0 Web Client ID (Public)
-                  </label>
-                  <input
-                    type="text"
-                    value={gmailCfg.googleClientId || ''}
-                    onChange={(e) =>
-                      setGmailCfg({ ...gmailCfg, googleClientId: e.target.value })
-                    }
-                    placeholder="1234567890-abcdefg.apps.googleusercontent.com"
-                    className="w-full px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs font-mono text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1 flex items-center gap-1">
-                    <FolderCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    Gmail Folder Label
-                  </label>
-                  <input
-                    type="text"
-                    value={gmailCfg.labelName || 'JobForge'}
-                    onChange={(e) => setGmailCfg({ ...gmailCfg, labelName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs font-bold text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-bold text-slate-400">OAuth Stage:</span>
-                  <select
-                    value={gmailCfg.oauthMode || 'testing'}
-                    onChange={(e) => setGmailCfg({ ...gmailCfg, oauthMode: e.target.value })}
-                    className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/15 text-xs font-bold text-white"
-                  >
-                    <option value="testing">Testing Mode (Up to 100 Contractor Accounts • $0)</option>
-                    <option value="production">Live Production Mode (Unlimited Verified SaaS)</option>
-                  </select>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveGmailConfig(gmailCfg);
-                    setGmailSavedMsg(true);
-                    setTimeout(() => setGmailSavedMsg(false), 2500);
-                  }}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#00D2FF] text-slate-950 text-xs font-extrabold hover:brightness-110 transition"
-                >
-                  {gmailSavedMsg ? 'Saved Gmail Settings!' : 'Save Google Workspace Config'}
-                </button>
-              </div>
-            </div>
           </div>
 
           <div className="flex justify-end pt-2">

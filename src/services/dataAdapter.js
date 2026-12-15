@@ -4,12 +4,10 @@ import {
   INITIAL_JOBS,
   INITIAL_PROPERTIES,
   INITIAL_SERVICE_TEMPLATES,
-  INITIAL_EMAILS,
 } from '../data/seedData';
 
-const STORAGE_KEY = 'jobforge_suite_v5_0';
-const NEATBOOKS_OUTBOX_KEY = 'jobforge_neatbooks_sync_outbox_v5';
-const TUTORIAL_SEEN_KEY = 'jobforge_tutorial_completed_v5';
+const STORAGE_KEY = 'jobforge_dynamic_brand_v4_2';
+const NEATBOOKS_OUTBOX_KEY = 'jobforge_neatbooks_sync_outbox_v1';
 
 export function loadDatabase() {
   try {
@@ -19,7 +17,6 @@ export function loadDatabase() {
       return {
         ...parsed,
         branding: { ...INITIAL_BRANDING, ...(parsed.branding || {}) },
-        emails: parsed.emails || INITIAL_EMAILS,
       };
     }
   } catch (err) {
@@ -31,7 +28,6 @@ export function loadDatabase() {
     customers: INITIAL_CUSTOMERS,
     properties: INITIAL_PROPERTIES,
     jobs: INITIAL_JOBS,
-    emails: INITIAL_EMAILS,
   };
   saveDatabase(initial);
   return initial;
@@ -51,18 +47,6 @@ export function resetDemoDatabase() {
   return loadDatabase();
 }
 
-export function hasCompletedTutorial() {
-  return localStorage.getItem(TUTORIAL_SEEN_KEY) === 'true';
-}
-
-export function markTutorialCompleted(completed = true) {
-  if (completed) {
-    localStorage.setItem(TUTORIAL_SEEN_KEY, 'true');
-  } else {
-    localStorage.removeItem(TUTORIAL_SEEN_KEY);
-  }
-}
-
 export function calculateJobFinancials(job) {
   const est = job.estimate || {};
   const items = est.items || [];
@@ -76,25 +60,11 @@ export function calculateJobFinancials(job) {
     .reduce((sum, co) => sum + Number(co.amount || 0), 0);
 
   const contractTotal = baseSelling + upgradeAddon + approvedChangeOrders;
-
-  // Estimated costs
   const totalMaterials = items.reduce((sum, item) => sum + Number(item.materialCost || 0), 0);
   const totalSubLabor = items.reduce((sum, item) => sum + Number(item.subLaborCost || 0), 0);
-  const estimatedDirectCost = totalMaterials + totalSubLabor;
   const overheadAmount = Math.round(contractTotal * (Number(est.overheadPct || 0) / 100));
-  const netProfit = contractTotal - estimatedDirectCost - overheadAmount;
+  const netProfit = contractTotal - totalMaterials - totalSubLabor - overheadAmount;
   const marginPct = contractTotal > 0 ? ((netProfit / contractTotal) * 100).toFixed(1) : '0.0';
-
-  // Actual logged expenses (receipts & payouts)
-  const actualExpensesList = job.actualExpenses || [];
-  const actualDirectCost = actualExpensesList.reduce(
-    (sum, exp) => sum + Number(exp.amount || 0),
-    0
-  );
-  const hasActualExpenses = actualExpensesList.length > 0;
-  const realNetProfit = contractTotal - actualDirectCost - overheadAmount;
-  const realMarginPct =
-    contractTotal > 0 ? ((realNetProfit / contractTotal) * 100).toFixed(1) : '0.0';
 
   const totalPaid = (job.payments || []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const balanceDue = Math.max(0, contractTotal - totalPaid);
@@ -106,32 +76,12 @@ export function calculateJobFinancials(job) {
     contractTotal,
     totalMaterials,
     totalSubLabor,
-    estimatedDirectCost,
     overheadAmount,
     netProfit,
     marginPct,
-    actualDirectCost,
-    hasActualExpenses,
-    realNetProfit,
-    realMarginPct,
     totalPaid,
     balanceDue,
   };
-}
-
-export function getNeatbooksOutbox() {
-  try {
-    return JSON.parse(localStorage.getItem(NEATBOOKS_OUTBOX_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-export function clearNeatbooksOutboxItem(crmJobId) {
-  const existing = getNeatbooksOutbox();
-  const filtered = existing.filter((i) => i.crmJobId !== crmJobId);
-  localStorage.setItem(NEATBOOKS_OUTBOX_KEY, JSON.stringify(filtered));
-  return filtered;
 }
 
 export function queueJobForNeatbooksSync(job, customer, property, branding) {
@@ -169,20 +119,12 @@ export function queueJobForNeatbooksSync(job, customer, property, branding) {
       checkNumber: p.checkNumber || '',
       description: `${job.title} — Payment (${p.method}${p.checkNumber ? ` #${p.checkNumber}` : ''})`,
     })),
-    expenses: (job.actualExpenses || []).map((exp) => ({
-      crmJobId: job.id,
-      vendor: exp.vendor,
-      category: exp.category,
-      amount: Number(exp.amount),
-      date: exp.date,
-      notes: exp.notes || '',
-    })),
     estimatedSuppliesCost: fin.totalMaterials,
     estimatedSubLaborCost: fin.totalSubLabor,
   };
 
   try {
-    const existing = getNeatbooksOutbox();
+    const existing = JSON.parse(localStorage.getItem(NEATBOOKS_OUTBOX_KEY) || '[]');
     const filtered = existing.filter((item) => item.crmJobId !== job.id);
     filtered.push(payload);
     localStorage.setItem(NEATBOOKS_OUTBOX_KEY, JSON.stringify(filtered));
@@ -197,7 +139,7 @@ export function exportDatabaseJson(db) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `jobforge-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `velox-exteriors-backup-${new Date().toISOString().split('T')[0]}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

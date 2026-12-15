@@ -2,25 +2,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import HeaderBar from './components/HeaderBar';
 import LeftDockRail from './components/LeftDockRail';
 import SplitKanbanBoard from './components/SplitKanbanBoard';
-import ScheduleCalendarView from './components/ScheduleCalendarView';
-import CrmInboxView from './components/CrmInboxView';
 import ContextInspectorPane from './components/ContextInspectorPane';
 import QuickLeadModal from './components/QuickLeadModal';
 import EstimatorModal from './components/EstimatorModal';
 import SuperAdminModal from './components/SuperAdminModal';
 import DeveloperInfoModal from './components/DeveloperInfoModal';
 import DeveloperLandingPage from './components/DeveloperLandingPage';
-import TutorialWizardModal from './components/TutorialWizardModal';
-import NeatbooksSyncModal from './components/NeatbooksSyncModal';
 import {
   loadDatabase,
   saveDatabase,
   resetDemoDatabase,
   exportDatabaseJson,
   queueJobForNeatbooksSync,
-  getNeatbooksOutbox,
-  hasCompletedTutorial,
-  markTutorialCompleted,
 } from './services/dataAdapter';
 import { applyThemeToDocument } from './utils/themeEngine';
 
@@ -35,14 +28,9 @@ export default function App() {
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false);
   const [isSuperAdminOpen, setIsSuperAdminOpen] = useState(false);
   const [isDeveloperInfoOpen, setIsDeveloperInfoOpen] = useState(false);
-  const [isNeatbooksOpen, setIsNeatbooksOpen] = useState(false);
-  const [isTutorialOpen, setIsTutorialOpen] = useState(() => !hasCompletedTutorial());
-
   const [selectedJobId, setSelectedJobId] = useState(() => loadDatabase().jobs[0]?.id || null);
   const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
-  const [outboxCount, setOutboxCount] = useState(() => getNeatbooksOutbox().length);
-  const [gmailAccessToken, setGmailAccessToken] = useState('');
 
   useEffect(() => {
     saveDatabase(db);
@@ -63,27 +51,6 @@ export default function App() {
     };
   }, []);
 
-  const handleAddEmail = (emailObj, dedupeById = false) => {
-    setDb((prev) => {
-      const existing = prev.emails || [];
-      if (dedupeById && existing.some((e) => e.id === emailObj.id)) {
-        return prev;
-      }
-      return { ...prev, emails: [emailObj, ...existing] };
-    });
-  };
-
-  const handleMarkEmailRead = (emailId) => {
-    setDb((prev) => ({
-      ...prev,
-      emails: (prev.emails || []).map((e) =>
-        e.id === emailId ? { ...e, unread: false } : e
-      ),
-    }));
-  };
-
-  const unreadEmailCount = (db.emails || []).filter((e) => e.unread).length;
-
   const todayStr = new Date().toISOString().split('T')[0];
 
   const filteredJobs = useMemo(() => {
@@ -99,7 +66,6 @@ export default function App() {
           property?.address,
           job.title,
           job.insuranceClaimNum,
-          job.assignedCrew,
         ]
           .filter(Boolean)
           .join(' ')
@@ -147,7 +113,6 @@ export default function App() {
           const property = prev.properties.find((p) => p.id === merged.propertyId);
           queueJobForNeatbooksSync(merged, customer, property, prev.branding);
           merged.neatbooksSyncStatus = 'queued';
-          setOutboxCount(getNeatbooksOutbox().length);
         }
         return merged;
       });
@@ -219,8 +184,6 @@ export default function App() {
         holdStatus: '',
         nextAction: payload.job.nextAction,
         nextActionDue: payload.job.nextActionDue,
-        scheduledDate: payload.job.nextActionDue,
-        assignedCrew: 'Owner Inspection / Sales',
         depositChecked: false,
         materialsChecked: false,
         isInsurance: payload.job.isInsurance,
@@ -259,7 +222,6 @@ export default function App() {
           signedAt: '',
           changeOrders: [],
         },
-        actualExpenses: [],
         payments: [],
         neatbooksSyncStatus: 'pending',
       };
@@ -288,8 +250,6 @@ export default function App() {
       holdStatus: '',
       nextAction: 'Scope new project at existing property',
       nextActionDue: todayStr,
-      scheduledDate: todayStr,
-      assignedCrew: 'Owner Inspection / Sales',
       depositChecked: false,
       materialsChecked: false,
       isInsurance: false,
@@ -314,7 +274,6 @@ export default function App() {
         signedAt: '',
         changeOrders: [],
       },
-      actualExpenses: [],
       payments: [],
       neatbooksSyncStatus: 'pending',
     };
@@ -355,7 +314,6 @@ export default function App() {
             const fresh = resetDemoDatabase();
             setDb(fresh);
             setSelectedJobId(fresh.jobs[0]?.id || null);
-            setOutboxCount(0);
           }
         }}
         isOnline={isOnline}
@@ -366,61 +324,27 @@ export default function App() {
           boardView={boardView}
           setBoardView={setBoardView}
           jobs={db.jobs}
-          unreadEmailCount={unreadEmailCount}
-          outboxCount={outboxCount}
+          branding={db.branding}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
-          onOpenNeatbooksSync={() => {
-            setOutboxCount(getNeatbooksOutbox().length);
-            setIsNeatbooksOpen(true);
-          }}
           onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
         />
 
-        {boardView === 'inbox' ? (
-          <CrmInboxView
-            emails={db.emails || []}
-            onAddEmail={handleAddEmail}
-            onMarkRead={handleMarkEmailRead}
-            jobs={db.jobs}
-            customers={db.customers}
-            properties={db.properties}
-            branding={db.branding}
-            onSelectJob={(id) => setSelectedJobId(id)}
-            setBoardView={setBoardView}
-            setIsInspectorOpen={setIsInspectorOpen}
-            onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
-            gmailAccessToken={gmailAccessToken}
-            setGmailAccessToken={setGmailAccessToken}
-          />
-        ) : boardView === 'schedule' ? (
-          <ScheduleCalendarView
-            jobs={filteredJobs}
-            customers={db.customers}
-            properties={db.properties}
-            selectedJobId={selectedJob?.id}
-            onSelectJob={(id) => setSelectedJobId(id)}
-            onUpdateJob={handleUpdateJob}
-            setIsInspectorOpen={setIsInspectorOpen}
-            branding={db.branding}
-          />
-        ) : (
-          <SplitKanbanBoard
-            jobs={filteredJobs}
-            allJobs={db.jobs}
-            customers={db.customers}
-            properties={db.properties}
-            selectedJobId={selectedJob?.id}
-            onSelectJob={(id) => setSelectedJobId(id)}
-            onMoveStage={handleMoveStage}
-            onToggleCardCheckbox={handleToggleCardCheckbox}
-            boardView={boardView}
-            setBoardView={setBoardView}
-            isInspectorOpen={isInspectorOpen}
-            setIsInspectorOpen={setIsInspectorOpen}
-            onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
-            branding={db.branding}
-          />
-        )}
+        <SplitKanbanBoard
+          jobs={filteredJobs}
+          allJobs={db.jobs}
+          customers={db.customers}
+          properties={db.properties}
+          selectedJobId={selectedJob?.id}
+          onSelectJob={(id) => setSelectedJobId(id)}
+          onMoveStage={handleMoveStage}
+          onToggleCardCheckbox={handleToggleCardCheckbox}
+          boardView={boardView}
+          setBoardView={setBoardView}
+          isInspectorOpen={isInspectorOpen}
+          setIsInspectorOpen={setIsInspectorOpen}
+          onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
+          branding={db.branding}
+        />
 
         {selectedJob && (
           <ContextInspectorPane
@@ -439,9 +363,6 @@ export default function App() {
             onOpenEstimator={(id) => setEstimatorJobId(id)}
             onCreateNewJobAtProperty={handleCreateNewJobAtProperty}
             isOnline={isOnline}
-            branding={db.branding}
-            emails={db.emails || []}
-            onAddEmail={handleAddEmail}
           />
         )}
       </div>
@@ -476,7 +397,6 @@ export default function App() {
         setServiceTemplates={(newTemplates) =>
           setDb((prev) => ({ ...prev, serviceTemplates: newTemplates }))
         }
-        onRerunTutorial={() => setIsTutorialOpen(true)}
       />
 
       <DeveloperInfoModal
@@ -487,25 +407,6 @@ export default function App() {
           setActivePage('ntb_inquiry');
           window.scrollTo(0, 0);
         }}
-      />
-
-      <NeatbooksSyncModal
-        isOpen={isNeatbooksOpen}
-        onClose={() => {
-          setIsNeatbooksOpen(false);
-          setOutboxCount(getNeatbooksOutbox().length);
-        }}
-        jobs={db.jobs}
-        onUpdateJob={handleUpdateJob}
-      />
-
-      <TutorialWizardModal
-        isOpen={isTutorialOpen}
-        onClose={() => {
-          markTutorialCompleted(true);
-          setIsTutorialOpen(false);
-        }}
-        onOpenBrandStudio={() => setIsSuperAdminOpen(true)}
       />
     </div>
   );

@@ -32,29 +32,3 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.45);
 }
-
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #printable-proposal-sheet,
-  #printable-proposal-sheet * {
-    visibility: visible;
-  }
-  #printable-proposal-sheet {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 20px !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-}
