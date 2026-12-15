@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   LayoutGrid,
+  Mail,
   Calendar,
   PauseCircle,
   ShieldAlert,
@@ -13,6 +14,7 @@ export default function LeftDockRail({
   boardView,
   setBoardView,
   jobs,
+  unreadEmailCount,
   outboxCount,
   onOpenQuickLead,
   onOpenNeatbooksSync,
@@ -29,6 +31,12 @@ export default function LeftDockRail({
       label: 'Pipeline',
       icon: LayoutGrid,
       badge: activeCount,
+    },
+    {
+      id: 'inbox',
+      label: 'Inbox',
+      icon: Mail,
+      badge: unreadEmailCount,
     },
     {
       id: 'schedule',
@@ -57,7 +65,7 @@ export default function LeftDockRail({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-3.5 gap-2.5 select-none">
+    <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-3.5 gap-2 select-none">
       <button
         onClick={onOpenQuickLead}
         title="New Lead (<60s)"
@@ -74,7 +82,7 @@ export default function LeftDockRail({
             key={item.id}
             onClick={() => setBoardView(item.id)}
             title={item.label}
-            className={`relative group w-14 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
+            className={`relative group w-14 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
               active
                 ? 'bg-theme-card text-theme-accent ring-1 ring-theme-accent/50 shadow-inner'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-theme-card/60'
@@ -101,7 +109,7 @@ export default function LeftDockRail({
       <button
         onClick={onOpenNeatbooksSync}
         title="Neatbooks Verification Tunnel & Sync Outbox"
-        className="relative group w-14 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 text-emerald-400 hover:bg-emerald-950/40 border border-emerald-500/20 transition mt-1"
+        className="relative group w-14 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-emerald-400 hover:bg-emerald-950/40 border border-emerald-500/20 transition mt-1"
       >
         <ArrowLeftRight className="w-4 h-4" />
         <span className="text-[9px] font-bold tracking-tight">Neatbooks</span>
@@ -116,7 +124,7 @@ export default function LeftDockRail({
       <button
         onClick={onOpenDeveloperInfo}
         title="About NTB Development & NTB Financial"
-        className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-1.5 group px-1.5 opacity-85 hover:opacity-100 transition cursor-pointer"
+        className="mt-auto pt-2.5 border-t border-white/10 w-full flex flex-col items-center gap-1 group px-1.5 opacity-85 hover:opacity-100 transition cursor-pointer"
       >
         <div className="w-9 h-9 rounded-xl overflow-hidden bg-theme-card border border-cyan-400/25 group-hover:border-[#00D2FF] group-hover:shadow-md group-hover:shadow-cyan-500/20 transition flex items-center justify-center">
           <img

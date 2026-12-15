@@ -4,6 +4,7 @@ import {
   INITIAL_JOBS,
   INITIAL_PROPERTIES,
   INITIAL_SERVICE_TEMPLATES,
+  INITIAL_EMAILS,
 } from '../data/seedData';
 
 const STORAGE_KEY = 'jobforge_suite_v5_0';
@@ -18,6 +19,7 @@ export function loadDatabase() {
       return {
         ...parsed,
         branding: { ...INITIAL_BRANDING, ...(parsed.branding || {}) },
+        emails: parsed.emails || INITIAL_EMAILS,
       };
     }
   } catch (err) {
@@ -29,6 +31,7 @@ export function loadDatabase() {
     customers: INITIAL_CUSTOMERS,
     properties: INITIAL_PROPERTIES,
     jobs: INITIAL_JOBS,
+    emails: INITIAL_EMAILS,
   };
   saveDatabase(initial);
   return initial;

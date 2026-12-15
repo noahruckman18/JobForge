@@ -1,8 +1,10 @@
-# JobForge CRM — Dynamic White-Label Split-Pane Workspace (v4.2)
+# JobForge CRM — `dev-full-suite` Branch (v5.2)
 
-Engineered by **NTB Development** (part of **NTB Enterprises LLC** alongside **NTB Financial**).
+Engineered by **NTB Development** (part of **NTB Enterprise LLC** alongside **NTB Financial**).
 
-## What's New in v4.2
-- **Curated Theme Presets (`src/utils/themeEngine.js`):** Renamed all starter themes (removing client names) and named the signature deep navy & electric cyan theme **NTB Development**.
-- **Dedicated NTB Development & NTB Financial Inquiry Experience (`DeveloperLandingPage.jsx`):** Clicking **NTB Development** in the bottom-left dock opens the overview dialog, and clicking **Inquire** routes users to a dedicated, strictly NTB-branded page (never overridden by client white-label settings) with direct routing to your Jotform intakes for **Taxes & Bookkeeping**, **Custom Websites**, and **Custom Apps / CRMs**.
-- **Official Logo Assets Bundled (`public/`):** Includes `ntb-app-icon-color.jpeg` (for compact dock badges) and `ntb-enterprises-color.jpeg` (for the dedicated NTB Development & Enterprises showcase page).
+## What's New in v5.2
+- **Label-Scoped Google Workspace CRM Inbox (`src/components/CrmInboxView.jsx`, `src/services/gmailService.js`):**
+  - Automatically creates and watches only a dedicated **`JobForge`** folder label inside the contractor's Gmail/Google Workspace account—leaving all personal and internal emails untouched.
+  - Supports **Testing Mode** (up to 100 contractor Google accounts at $0) and is architected to switch seamlessly to **Live Production Mode** without code changes.
+  - Zero client secrets exposed in the frontend; multi-tenant `tenant_email_connections` and `job_email_messages` tables included with Row-Level Security in `supabase/schema.sql`.
+- **Job-Level Email Threads (`ContextInspectorPane.jsx`):** Read and reply to homeowner and insurance adjuster emails directly inside each job card.

@@ -14,6 +14,7 @@ import {
   Compass,
   MessageSquare,
   Users,
+  Mail,
 } from 'lucide-react';
 import {
   PIPELINE_STAGES,
@@ -38,12 +39,15 @@ export default function ContextInspectorPane({
   onCreateNewJobAtProperty,
   isOnline,
   branding,
+  emails = [],
+  onAddEmail,
 }) {
   const [inspectorTab, setInspectorTab] = useState('inspector');
   const [newNoteText, setNewNoteText] = useState('');
   const [photoPhase, setPhotoPhase] = useState('before');
   const [photoChecklistId, setPhotoChecklistId] = useState('before');
   const [photoCaption, setPhotoCaption] = useState('');
+  const [quickEmailBody, setQuickEmailBody] = useState('');
 
   if (!isOpen || !job) return null;
 
@@ -51,6 +55,16 @@ export default function ContextInspectorPane({
   const fin = calculateJobFinancials(job);
   const template = serviceTemplates.find((t) => t.id === job.serviceTemplateId);
   const sharedPhotos = (job.photos || []).filter((p) => p.shareWithHomeowner);
+  const jobEmails = emails.filter(
+    (em) =>
+      em.jobId === job.id ||
+      (customer?.email &&
+        (em.fromEmail?.toLowerCase() === customer.email.toLowerCase() ||
+          em.toEmail?.toLowerCase() === customer.email.toLowerCase())) ||
+      (job.adjusterEmail &&
+        (em.fromEmail?.toLowerCase() === job.adjusterEmail.toLowerCase() ||
+          em.toEmail?.toLowerCase() === job.adjusterEmail.toLowerCase()))
+  );
 
   const firstName = customer?.name?.split(' ')[0] || 'there';
   const shortAddr = property?.address?.split(',')[0] || 'your property';
@@ -183,9 +197,10 @@ export default function ContextInspectorPane({
 
       <div className="flex border-b border-white/10 bg-theme-surface px-3 shrink-0">
         {[
-          { id: 'inspector', label: 'Aerial & Scope' },
+          { id: 'inspector', label: 'Aerial' },
+          { id: 'emails', label: `Emails (${jobEmails.length})` },
           { id: 'photos', label: `Photos (${job.photos?.length || 0})` },
-          { id: 'notes', label: `Notes & Ins. (${job.notes?.length || 0})` },
+          { id: 'notes', label: `Notes (${job.notes?.length || 0})` },
         ].map((t) => (
           <button
             key={t.id}
@@ -403,6 +418,90 @@ export default function ContextInspectorPane({
               />
             </div>
           </>
+        )}
+
+        {inspectorTab === 'emails' && (
+          <div className="space-y-3.5">
+            <div className="p-3 rounded-xl bg-theme-card border border-white/10 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-theme-accent flex items-center gap-1">
+                  <Mail className="w-3.5 h-3.5" />
+                  Send Email to {customer?.name || 'Customer'}
+                </span>
+                <span className="text-[10px] text-slate-400">
+                  {customer?.email || 'No email on file'}
+                </span>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!quickEmailBody.trim() || !onAddEmail) return;
+                  onAddEmail(
+                    {
+                      id: `em-${Date.now()}`,
+                      threadId: `th-${job.id}`,
+                      jobId: job.id,
+                      customerId: customer?.id || '',
+                      direction: 'outbound',
+                      fromName: `${branding?.ownerName || 'Owner'} (${company})`,
+                      fromEmail: branding?.email || '',
+                      toEmail: customer?.email || 'customer@example.com',
+                      subject: `${job.title} — Update from ${company}`,
+                      snippet: quickEmailBody.trim().slice(0, 100),
+                      body: quickEmailBody.trim(),
+                      date: 'Just now',
+                      unread: false,
+                      labelName: 'JobForge',
+                    },
+                    false
+                  );
+                  setQuickEmailBody('');
+                }}
+                className="space-y-2"
+              >
+                <textarea
+                  rows={3}
+                  value={quickEmailBody}
+                  onChange={(e) => setQuickEmailBody(e.target.value)}
+                  placeholder={`Email ${customer?.email || 'customer'} directly from JobForge...`}
+                  className="w-full px-3 py-2 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Send &amp; Log to JobForge Folder</span>
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-2.5">
+              {jobEmails.length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-6">
+                  No emails tagged &ldquo;JobForge&rdquo; for this job yet.
+                </p>
+              ) : (
+                jobEmails.map((em) => (
+                  <div
+                    key={em.id}
+                    className="p-3 rounded-xl bg-theme-card border border-white/10 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-white truncate">
+                        {em.direction === 'outbound' ? `To: ${em.toEmail}` : em.fromName}
+                      </span>
+                      <span className="text-[10px] text-slate-400 shrink-0">{em.date}</span>
+                    </div>
+                    <p className="font-bold text-theme-accent text-[11px]">{em.subject}</p>
+                    <p className="text-slate-300 text-[11px] whitespace-pre-wrap leading-relaxed">
+                      {em.body}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         )}
 
         {inspectorTab === 'photos' && (
