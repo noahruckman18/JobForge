@@ -3,6 +3,7 @@ import HeaderBar from './components/HeaderBar';
 import LeftDockRail from './components/LeftDockRail';
 import SplitKanbanBoard from './components/SplitKanbanBoard';
 import ScheduleCalendarView from './components/ScheduleCalendarView';
+import CrmInboxView from './components/CrmInboxView';
 import ContextInspectorPane from './components/ContextInspectorPane';
 import QuickLeadModal from './components/QuickLeadModal';
 import EstimatorModal from './components/EstimatorModal';
@@ -41,6 +42,7 @@ export default function App() {
   const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
   const [outboxCount, setOutboxCount] = useState(() => getNeatbooksOutbox().length);
+  const [gmailAccessToken, setGmailAccessToken] = useState('');
 
   useEffect(() => {
     saveDatabase(db);
@@ -60,6 +62,27 @@ export default function App() {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  const handleAddEmail = (emailObj, dedupeById = false) => {
+    setDb((prev) => {
+      const existing = prev.emails || [];
+      if (dedupeById && existing.some((e) => e.id === emailObj.id)) {
+        return prev;
+      }
+      return { ...prev, emails: [emailObj, ...existing] };
+    });
+  };
+
+  const handleMarkEmailRead = (emailId) => {
+    setDb((prev) => ({
+      ...prev,
+      emails: (prev.emails || []).map((e) =>
+        e.id === emailId ? { ...e, unread: false } : e
+      ),
+    }));
+  };
+
+  const unreadEmailCount = (db.emails || []).filter((e) => e.unread).length;
 
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -343,6 +366,7 @@ export default function App() {
           boardView={boardView}
           setBoardView={setBoardView}
           jobs={db.jobs}
+          unreadEmailCount={unreadEmailCount}
           outboxCount={outboxCount}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
           onOpenNeatbooksSync={() => {
@@ -352,7 +376,23 @@ export default function App() {
           onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
         />
 
-        {boardView === 'schedule' ? (
+        {boardView === 'inbox' ? (
+          <CrmInboxView
+            emails={db.emails || []}
+            onAddEmail={handleAddEmail}
+            onMarkRead={handleMarkEmailRead}
+            jobs={db.jobs}
+            customers={db.customers}
+            properties={db.properties}
+            branding={db.branding}
+            onSelectJob={(id) => setSelectedJobId(id)}
+            setBoardView={setBoardView}
+            setIsInspectorOpen={setIsInspectorOpen}
+            onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
+            gmailAccessToken={gmailAccessToken}
+            setGmailAccessToken={setGmailAccessToken}
+          />
+        ) : boardView === 'schedule' ? (
           <ScheduleCalendarView
             jobs={filteredJobs}
             customers={db.customers}
@@ -400,6 +440,8 @@ export default function App() {
             onCreateNewJobAtProperty={handleCreateNewJobAtProperty}
             isOnline={isOnline}
             branding={db.branding}
+            emails={db.emails || []}
+            onAddEmail={handleAddEmail}
           />
         )}
       </div>

@@ -1,12 +1,10 @@
-# JobForge CRM — Continuous Development Branch (`dev-full-suite` • v5.1)
+# JobForge CRM — `dev-full-suite` Branch (v5.2)
 
 Engineered by **NTB Development** (part of **NTB Enterprise LLC** alongside **NTB Financial**).
 
-## Branch Strategy
-- **`main`**: Keeps your stable client-facing demo live and untouched until client approval.
-- **`dev-full-suite`**: Continuous development branch housing the full Split-Pane Workspace, Crew Schedule Calendar, Actual Job Costing, Printable PDF Proposals, Neatbooks Verification Tunnel, and Supabase schema.
-
-## Bundled Logo Assets (`public/`)
-- `public/ntb-enterprises-transparent.png` — Transparent-background horizontal logo used on the NTB Enterprise LLC inquiry page.
-- `public/ntb-app-icon-color.jpeg` — Square icon used in the bottom-left dock rail, modals, and footers.
-- `public/ntb-enterprises-color.jpeg` — Full dark-navy horizontal lockup.
+## What's New in v5.2
+- **Label-Scoped Google Workspace CRM Inbox (`src/components/CrmInboxView.jsx`, `src/services/gmailService.js`):**
+  - Automatically creates and watches only a dedicated **`JobForge`** folder label inside the contractor's Gmail/Google Workspace account—leaving all personal and internal emails untouched.
+  - Supports **Testing Mode** (up to 100 contractor Google accounts at $0) and is architected to switch seamlessly to **Live Production Mode** without code changes.
+  - Zero client secrets exposed in the frontend; multi-tenant `tenant_email_connections` and `job_email_messages` tables included with Row-Level Security in `supabase/schema.sql`.
+- **Job-Level Email Threads (`ContextInspectorPane.jsx`):** Read and reply to homeowner and insurance adjuster emails directly inside each job card.

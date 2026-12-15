@@ -1,6 +1,7 @@
 -- ============================================================================
 -- JOBFORGE CRM — MULTI-TENANT SUPABASE POSTGRESQL SCHEMA & RLS POLICIES
--- Engineered by NTB Development (NTB Enterprises LLC)
+-- Engineered by NTB Development (NTB Enterprise LLC)
+-- Includes: Tenants, Customers, Properties, Jobs, Expenses, Payments & Scoped Email Logs
 -- ============================================================================
 
 create extension if not exists "uuid-ossp";
@@ -20,6 +21,7 @@ create table if not exists public.tenants (
   logo_text text default 'VE',
   logo_url text,
   neatbooks_webhook_url text,
+  gmail_filter_label text default 'JobForge',
   created_at timestamptz default now()
 );
 
@@ -47,7 +49,7 @@ create table if not exists public.customers (
   created_at timestamptz default now()
 );
 
--- 4. PROPERTIES (Supports Multiple Properties per Customer & Multiple Jobs per Property)
+-- 4. PROPERTIES
 create table if not exists public.properties (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -60,7 +62,7 @@ create table if not exists public.properties (
   created_at timestamptz default now()
 );
 
--- 5. JOBS (9-Stage Pipeline + Crew Scheduling + Insurance + Neatbooks Sync State)
+-- 5. JOBS
 create table if not exists public.jobs (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -88,7 +90,7 @@ create table if not exists public.jobs (
   updated_at timestamptz default now()
 );
 
--- 6. JOB NOTES & PHOTOS
+-- 6. JOB PHOTOS
 create table if not exists public.job_photos (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -101,7 +103,7 @@ create table if not exists public.job_photos (
   created_at timestamptz default now()
 );
 
--- 7. ACTUAL JOB EXPENSES (Feeds Neatbooks Verification Tunnel)
+-- 7. ACTUAL JOB EXPENSES
 create table if not exists public.job_expenses (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -114,7 +116,7 @@ create table if not exists public.job_expenses (
   created_at timestamptz default now()
 );
 
--- 8. CUSTOMER PAYMENTS (Cash / Check / ACH -> Neatbooks Income)
+-- 8. CUSTOMER PAYMENTS
 create table if not exists public.job_payments (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -126,7 +128,44 @@ create table if not exists public.job_payments (
   created_at timestamptz default now()
 );
 
--- ENABLE ROW-LEVEL SECURITY (Tenant Isolation)
+-- 9. TENANT GOOGLE WORKSPACE CONNECTION METADATA (Encrypted Refresh Token stored server-side only)
+create table if not exists public.tenant_email_connections (
+  id uuid primary key default uuid_generate_v4(),
+  tenant_id uuid references public.tenants(id) on delete cascade not null,
+  auth_user_id uuid references auth.users(id) on delete cascade not null,
+  provider text default 'google_workspace',
+  connected_email text not null,
+  gmail_label_id text,
+  gmail_label_name text default 'JobForge',
+  encrypted_refresh_token text,
+  oauth_mode text check (oauth_mode in ('testing', 'production')) default 'testing',
+  last_synced_at timestamptz,
+  created_at timestamptz default now(),
+  unique (tenant_id, connected_email)
+);
+
+-- 10. JOB EMAIL THREAD LOGS (Only messages inside the 'JobForge' label are synced)
+create table if not exists public.job_email_messages (
+  id uuid primary key default uuid_generate_v4(),
+  tenant_id uuid references public.tenants(id) on delete cascade not null,
+  job_id uuid references public.jobs(id) on delete set null,
+  customer_id uuid references public.customers(id) on delete set null,
+  gmail_message_id text not null,
+  gmail_thread_id text not null,
+  direction text check (direction in ('inbound', 'outbound')) not null,
+  from_name text,
+  from_email text not null,
+  to_email text not null,
+  subject text,
+  snippet text,
+  body_text text,
+  gmail_label text default 'JobForge',
+  is_read boolean default false,
+  sent_at timestamptz default now(),
+  unique (tenant_id, gmail_message_id)
+);
+
+-- ENABLE ROW-LEVEL SECURITY (Strict Multi-Tenant Isolation)
 alter table public.tenants enable row level security;
 alter table public.tenant_users enable row level security;
 alter table public.customers enable row level security;
@@ -135,6 +174,8 @@ alter table public.jobs enable row level security;
 alter table public.job_photos enable row level security;
 alter table public.job_expenses enable row level security;
 alter table public.job_payments enable row level security;
+alter table public.tenant_email_connections enable row level security;
+alter table public.job_email_messages enable row level security;
 
 create or replace function public.user_tenant_ids()
 returns setof uuid language sql security definer stable as $$
@@ -157,4 +198,10 @@ create policy "Tenant isolation on expenses" on public.job_expenses
   for all using (tenant_id in (select public.user_tenant_ids()));
 
 create policy "Tenant isolation on payments" on public.job_payments
+  for all using (tenant_id in (select public.user_tenant_ids()));
+
+create policy "Tenant isolation on email connections" on public.tenant_email_connections
+  for all using (tenant_id in (select public.user_tenant_ids()));
+
+create policy "Tenant isolation on job email messages" on public.job_email_messages
   for all using (tenant_id in (select public.user_tenant_ids()));
