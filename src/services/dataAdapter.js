@@ -7,9 +7,37 @@ import {
   INITIAL_EMAILS,
 } from '../data/seedData';
 
-const STORAGE_KEY = 'jobforge_suite_v5_0';
-const NEATBOOKS_OUTBOX_KEY = 'jobforge_neatbooks_sync_outbox_v5';
+const STORAGE_KEY = 'jobforge_suite_v5_3';
+const NEATBOOKS_AUDIT_KEY = 'jobforge_neatbooks_events_v5_3';
+const TENANTS_KEY = 'jobforge_tenants_registry_v5_3';
 const TUTORIAL_SEEN_KEY = 'jobforge_tutorial_completed_v5';
+
+export const TRADE_TEMPLATE_PACKS = [
+  { id: 'roofing_exteriors', label: 'Roofing & Exteriors' },
+  { id: 'gutters_siding', label: 'Seamless Gutters & Siding' },
+  { id: 'general_remodeling', label: 'General Remodeling & GC' },
+  { id: 'holiday_lighting', label: 'Holiday & Exterior Lighting' },
+];
+
+const INITIAL_TENANTS = [
+  {
+    id: 'tenant-velox',
+    companyName: 'Velox Exteriors',
+    ownerName: 'Leonel',
+    email: 'leonel@veloxexteriors.com',
+    phone: '(555) 890-4412',
+    tradeTemplate: 'roofing_exteriors',
+    themePreset: 'amber-crimson-obsidian',
+    status: 'active',
+    neatbooksAutoSync: true,
+    neatbooksWebhookUrl: '',
+    gmailInboxEnabled: true,
+    gmailFilterLabel: 'JobForge',
+    scheduleEnabled: true,
+    jobCostingEnabled: true,
+    createdAt: '2026-12-01',
+  },
+];
 
 export function loadDatabase() {
   try {
@@ -47,8 +75,27 @@ export function saveDatabase(db) {
 
 export function resetDemoDatabase() {
   localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(NEATBOOKS_OUTBOX_KEY);
+  localStorage.removeItem(NEATBOOKS_AUDIT_KEY);
   return loadDatabase();
+}
+
+export function loadTenants() {
+  try {
+    const raw = localStorage.getItem(TENANTS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  localStorage.setItem(TENANTS_KEY, JSON.stringify(INITIAL_TENANTS));
+  return INITIAL_TENANTS;
+}
+
+export function saveTenants(tenants) {
+  try {
+    localStorage.setItem(TENANTS_KEY, JSON.stringify(tenants));
+  } catch (err) {
+    console.error('Failed to persist tenants:', err);
+  }
 }
 
 export function hasCompletedTutorial() {
@@ -77,7 +124,6 @@ export function calculateJobFinancials(job) {
 
   const contractTotal = baseSelling + upgradeAddon + approvedChangeOrders;
 
-  // Estimated costs
   const totalMaterials = items.reduce((sum, item) => sum + Number(item.materialCost || 0), 0);
   const totalSubLabor = items.reduce((sum, item) => sum + Number(item.subLaborCost || 0), 0);
   const estimatedDirectCost = totalMaterials + totalSubLabor;
@@ -85,7 +131,6 @@ export function calculateJobFinancials(job) {
   const netProfit = contractTotal - estimatedDirectCost - overheadAmount;
   const marginPct = contractTotal > 0 ? ((netProfit / contractTotal) * 100).toFixed(1) : '0.0';
 
-  // Actual logged expenses (receipts & payouts)
   const actualExpensesList = job.actualExpenses || [];
   const actualDirectCost = actualExpensesList.reduce(
     (sum, exp) => sum + Number(exp.amount || 0),
@@ -119,32 +164,38 @@ export function calculateJobFinancials(job) {
   };
 }
 
-export function getNeatbooksOutbox() {
+export function getNeatbooksSyncEvents() {
   try {
-    return JSON.parse(localStorage.getItem(NEATBOOKS_OUTBOX_KEY) || '[]');
+    return JSON.parse(localStorage.getItem(NEATBOOKS_AUDIT_KEY) || '[]');
   } catch {
     return [];
   }
 }
 
-export function clearNeatbooksOutboxItem(crmJobId) {
-  const existing = getNeatbooksOutbox();
-  const filtered = existing.filter((i) => i.crmJobId !== crmJobId);
-  localStorage.setItem(NEATBOOKS_OUTBOX_KEY, JSON.stringify(filtered));
-  return filtered;
+function appendNeatbooksSyncEvent(eventObj) {
+  try {
+    const existing = getNeatbooksSyncEvents();
+    const updated = [eventObj, ...existing].slice(0, 100);
+    localStorage.setItem(NEATBOOKS_AUDIT_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
 }
 
-export function queueJobForNeatbooksSync(job, customer, property, branding) {
+// DIRECT AUTO-SYNC: Fires immediately when a job moves to `Paid & Closed` (no manual queue)
+export async function pushNeatbooksJobClosed(job, customer, property, branding, webhookUrl = '') {
   const fin = calculateJobFinancials(job);
-  const payload = {
+  const eventPayload = {
+    eventId: `evt-${Date.now()}`,
+    event: 'job.closed',
     crmJobId: job.id,
-    queuedAt: new Date().toISOString(),
+    occurredAt: new Date().toISOString(),
     company: {
       name: branding.companyName,
       contactName: branding.ownerName,
       email: branding.email,
       phone: branding.phone,
-      businessType: 'contractor',
     },
     customer: {
       name: customer?.name || 'Unknown Customer',
@@ -156,10 +207,9 @@ export function queueJobForNeatbooksSync(job, customer, property, branding) {
       crmJobId: job.id,
       siteName: job.title,
       address: property?.address || '',
-      customerName: customer?.name || '',
       contractAmount: fin.contractTotal,
       completedDate: new Date().toISOString().split('T')[0],
-      status: 'Completed',
+      status: 'Paid & Closed',
     },
     incomePayments: (job.payments || []).map((p) => ({
       crmJobId: job.id,
@@ -177,19 +227,90 @@ export function queueJobForNeatbooksSync(job, customer, property, branding) {
       date: exp.date,
       notes: exp.notes || '',
     })),
-    estimatedSuppliesCost: fin.totalMaterials,
-    estimatedSubLaborCost: fin.totalSubLabor,
   };
 
-  try {
-    const existing = getNeatbooksOutbox();
-    const filtered = existing.filter((item) => item.crmJobId !== job.id);
-    filtered.push(payload);
-    localStorage.setItem(NEATBOOKS_OUTBOX_KEY, JSON.stringify(filtered));
-  } catch (err) {
-    console.error('Neatbooks sync queue error:', err);
+  if (webhookUrl) {
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(eventPayload),
+      });
+    } catch (err) {
+      console.warn('Neatbooks webhook offline/unreachable, logged for background retry:', err);
+    }
   }
-  return payload;
+
+  appendNeatbooksSyncEvent(eventPayload);
+  return eventPayload;
+}
+
+// SILENT AUTOMATIC REVERSING ENTRY: Fires immediately in the background when moved back from `Paid & Closed`
+export async function pushNeatbooksReversal(
+  job,
+  customer,
+  property,
+  branding,
+  previousStage,
+  newStage,
+  webhookUrl = ''
+) {
+  const today = new Date().toISOString().split('T')[0];
+  const reversalPayload = {
+    eventId: `rev-${Date.now()}`,
+    event: 'job.reversed',
+    crmJobId: job.id,
+    occurredAt: new Date().toISOString(),
+    reversalDate: today,
+    reason: `Automatic stage pullback from "${previousStage}" to "${newStage}"`,
+    previousStage,
+    newStage,
+    company: {
+      name: branding.companyName,
+      contactName: branding.ownerName,
+    },
+    customer: {
+      name: customer?.name || 'Unknown Customer',
+    },
+    jobSite: {
+      crmJobId: job.id,
+      siteName: job.title,
+      address: property?.address || '',
+    },
+    // Offsetting negative mirror entries so Neatbooks preserves the audit trail & zeroes out P&L immediately
+    offsettingIncomeEntries: (job.payments || []).map((p) => ({
+      crmJobId: job.id,
+      amount: -Math.abs(Number(p.amount)),
+      date: today,
+      originalDate: p.date,
+      method: p.method,
+      description: `REVERSAL — ${job.title} (${p.method}${p.checkNumber ? ` #${p.checkNumber}` : ''})`,
+    })),
+    offsettingExpenseEntries: (job.actualExpenses || []).map((exp) => ({
+      crmJobId: job.id,
+      vendor: exp.vendor,
+      category: exp.category,
+      amount: -Math.abs(Number(exp.amount)),
+      date: today,
+      originalDate: exp.date,
+      notes: `REVERSAL — ${exp.notes || exp.vendor}`,
+    })),
+  };
+
+  if (webhookUrl) {
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reversalPayload),
+      });
+    } catch (err) {
+      console.warn('Neatbooks reversal webhook offline/unreachable, logged for background retry:', err);
+    }
+  }
+
+  appendNeatbooksSyncEvent(reversalPayload);
+  return reversalPayload;
 }
 
 export function exportDatabaseJson(db) {

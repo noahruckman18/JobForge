@@ -1,7 +1,8 @@
 -- ============================================================================
--- JOBFORGE CRM — MULTI-TENANT SUPABASE POSTGRESQL SCHEMA & RLS POLICIES
+-- JOBFORGE CRM — MULTI-TENANT SUPABASE POSTGRESQL SCHEMA & RLS POLICIES (v5.3)
 -- Engineered by NTB Development (NTB Enterprise LLC)
--- Includes: Tenants, Customers, Properties, Jobs, Expenses, Payments & Scoped Email Logs
+-- Includes: Tenants, Feature Flags, Super-Admin Provisioning, Direct Neatbooks
+-- Auto-Sync & Automatic Reversing Entries Audit Log, Scoped Gmail Integration
 -- ============================================================================
 
 create extension if not exists "uuid-ossp";
@@ -13,6 +14,8 @@ create table if not exists public.tenants (
   owner_name text not null,
   phone text,
   email text,
+  trade_template text default 'roofing_exteriors',
+  theme_preset text default 'amber-crimson-obsidian',
   bg_color text default '#090B0E',
   primary_color text default '#11141B',
   card_color text default '#181D27',
@@ -20,8 +23,13 @@ create table if not exists public.tenants (
   secondary_color text default '#E10600',
   logo_text text default 'VE',
   logo_url text,
+  neatbooks_auto_sync boolean default true,
   neatbooks_webhook_url text,
+  gmail_inbox_enabled boolean default true,
   gmail_filter_label text default 'JobForge',
+  schedule_enabled boolean default true,
+  feature_flags jsonb default '{"neatbooks_auto_sync": true, "gmail_inbox_enabled": true, "schedule_enabled": true, "job_costing_enabled": true}'::jsonb,
+  status text check (status in ('active', 'trial', 'paused')) default 'active',
   created_at timestamptz default now()
 );
 
@@ -31,6 +39,7 @@ create table if not exists public.tenant_users (
   tenant_id uuid references public.tenants(id) on delete cascade not null,
   auth_user_id uuid references auth.users(id) on delete cascade not null,
   full_name text not null,
+  email text not null,
   role text check (role in ('owner', 'estimator', 'crew_lead', 'super_admin')) default 'owner',
   created_at timestamptz default now(),
   unique (tenant_id, auth_user_id)
@@ -62,7 +71,7 @@ create table if not exists public.properties (
   created_at timestamptz default now()
 );
 
--- 5. JOBS
+-- 5. JOBS (with direct Neatbooks sync state: pending | synced | reversed | failed)
 create table if not exists public.jobs (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -85,7 +94,8 @@ create table if not exists public.jobs (
   adjuster_email text,
   measurements text,
   estimate_json jsonb default '{}'::jsonb,
-  neatbooks_sync_status text default 'pending',
+  neatbooks_sync_state text check (neatbooks_sync_state in ('pending', 'synced', 'reversed', 'failed')) default 'pending',
+  neatbooks_last_synced_at timestamptz,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -128,7 +138,22 @@ create table if not exists public.job_payments (
   created_at timestamptz default now()
 );
 
--- 9. TENANT GOOGLE WORKSPACE CONNECTION METADATA (Encrypted Refresh Token stored server-side only)
+-- 9. NEATBOOKS DIRECT SYNC & REVERSAL AUDIT EVENTS
+-- Logs every automatic `job.closed` push and `job.reversed` offsetting entry pullback
+create table if not exists public.neatbooks_sync_events (
+  id uuid primary key default uuid_generate_v4(),
+  tenant_id uuid references public.tenants(id) on delete cascade not null,
+  job_id uuid references public.jobs(id) on delete set null,
+  crm_job_id text not null,
+  event_type text check (event_type in ('job.closed', 'job.reversed')) not null,
+  previous_stage text,
+  new_stage text,
+  payload_json jsonb not null,
+  delivery_status text check (delivery_status in ('delivered', 'retrying', 'failed')) default 'delivered',
+  created_at timestamptz default now()
+);
+
+-- 10. TENANT GOOGLE WORKSPACE CONNECTION METADATA
 create table if not exists public.tenant_email_connections (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -144,7 +169,7 @@ create table if not exists public.tenant_email_connections (
   unique (tenant_id, connected_email)
 );
 
--- 10. JOB EMAIL THREAD LOGS (Only messages inside the 'JobForge' label are synced)
+-- 11. JOB EMAIL THREAD LOGS
 create table if not exists public.job_email_messages (
   id uuid primary key default uuid_generate_v4(),
   tenant_id uuid references public.tenants(id) on delete cascade not null,
@@ -165,7 +190,7 @@ create table if not exists public.job_email_messages (
   unique (tenant_id, gmail_message_id)
 );
 
--- ENABLE ROW-LEVEL SECURITY (Strict Multi-Tenant Isolation)
+-- ENABLE ROW-LEVEL SECURITY
 alter table public.tenants enable row level security;
 alter table public.tenant_users enable row level security;
 alter table public.customers enable row level security;
@@ -174,6 +199,7 @@ alter table public.jobs enable row level security;
 alter table public.job_photos enable row level security;
 alter table public.job_expenses enable row level security;
 alter table public.job_payments enable row level security;
+alter table public.neatbooks_sync_events enable row level security;
 alter table public.tenant_email_connections enable row level security;
 alter table public.job_email_messages enable row level security;
 
@@ -181,6 +207,17 @@ create or replace function public.user_tenant_ids()
 returns setof uuid language sql security definer stable as $$
   select tenant_id from public.tenant_users where auth_user_id = auth.uid();
 $$;
+
+create or replace function public.is_super_admin()
+returns boolean language sql security definer stable as $$
+  select exists (
+    select 1 from public.tenant_users
+    where auth_user_id = auth.uid() and role = 'super_admin'
+  );
+$$;
+
+create policy "Super admin full access on tenants" on public.tenants
+  for all using (public.is_super_admin() or id in (select public.user_tenant_ids()));
 
 create policy "Tenant isolation on customers" on public.customers
   for all using (tenant_id in (select public.user_tenant_ids()));
@@ -199,6 +236,9 @@ create policy "Tenant isolation on expenses" on public.job_expenses
 
 create policy "Tenant isolation on payments" on public.job_payments
   for all using (tenant_id in (select public.user_tenant_ids()));
+
+create policy "Tenant isolation on neatbooks sync events" on public.neatbooks_sync_events
+  for all using (public.is_super_admin() or tenant_id in (select public.user_tenant_ids()));
 
 create policy "Tenant isolation on email connections" on public.tenant_email_connections
   for all using (tenant_id in (select public.user_tenant_ids()));

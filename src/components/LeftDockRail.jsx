@@ -7,7 +7,7 @@ import {
   ShieldAlert,
   CheckCircle2,
   PlusCircle,
-  ArrowLeftRight,
+  UserCog,
 } from 'lucide-react';
 
 export default function LeftDockRail({
@@ -15,9 +15,8 @@ export default function LeftDockRail({
   setBoardView,
   jobs,
   unreadEmailCount,
-  outboxCount,
   onOpenQuickLead,
-  onOpenNeatbooksSync,
+  onOpenAdminPortal,
   onOpenDeveloperInfo,
 }) {
   const activeCount = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed').length;
@@ -105,19 +104,14 @@ export default function LeftDockRail({
         );
       })}
 
-      {/* Neatbooks Sync Outbox Button */}
+      {/* NTB Super-Admin Portal Button */}
       <button
-        onClick={onOpenNeatbooksSync}
-        title="Neatbooks Verification Tunnel & Sync Outbox"
-        className="relative group w-14 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-emerald-400 hover:bg-emerald-950/40 border border-emerald-500/20 transition mt-1"
+        onClick={onOpenAdminPortal}
+        title="NTB Super-Admin Portal (Provision Users & Auto-Sync)"
+        className="relative group w-14 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#00D2FF] hover:bg-cyan-950/40 border border-[#00D2FF]/25 transition mt-1"
       >
-        <ArrowLeftRight className="w-4 h-4" />
-        <span className="text-[9px] font-bold tracking-tight">Neatbooks</span>
-        {outboxCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center bg-emerald-400 text-slate-950">
-            {outboxCount}
-          </span>
-        )}
+        <UserCog className="w-4 h-4" />
+        <span className="text-[9px] font-bold tracking-tight">Admin</span>
       </button>
 
       {/* Bottom-Left Clickable NTB Development Signature Badge */}

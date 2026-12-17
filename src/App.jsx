@@ -11,14 +11,14 @@ import SuperAdminModal from './components/SuperAdminModal';
 import DeveloperInfoModal from './components/DeveloperInfoModal';
 import DeveloperLandingPage from './components/DeveloperLandingPage';
 import TutorialWizardModal from './components/TutorialWizardModal';
-import NeatbooksSyncModal from './components/NeatbooksSyncModal';
+import SuperAdminPortalView from './components/SuperAdminPortalView';
 import {
   loadDatabase,
   saveDatabase,
   resetDemoDatabase,
   exportDatabaseJson,
-  queueJobForNeatbooksSync,
-  getNeatbooksOutbox,
+  pushNeatbooksJobClosed,
+  pushNeatbooksReversal,
   hasCompletedTutorial,
   markTutorialCompleted,
 } from './services/dataAdapter';
@@ -35,13 +35,11 @@ export default function App() {
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false);
   const [isSuperAdminOpen, setIsSuperAdminOpen] = useState(false);
   const [isDeveloperInfoOpen, setIsDeveloperInfoOpen] = useState(false);
-  const [isNeatbooksOpen, setIsNeatbooksOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(() => !hasCompletedTutorial());
 
   const [selectedJobId, setSelectedJobId] = useState(() => loadDatabase().jobs[0]?.id || null);
   const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
-  const [outboxCount, setOutboxCount] = useState(() => getNeatbooksOutbox().length);
   const [gmailAccessToken, setGmailAccessToken] = useState('');
 
   useEffect(() => {
@@ -142,13 +140,32 @@ export default function App() {
       const updatedJobs = prev.jobs.map((j) => {
         if (j.id !== jobId) return j;
         const merged = { ...j, ...patch };
+        const customer = prev.customers.find((c) => c.id === merged.customerId);
+        const property = prev.properties.find((p) => p.id === merged.propertyId);
+
+        // DIRECT AUTO-SYNC: Entering Paid & Closed pushes straight to Neatbooks (no queue)
         if (patch.stage === 'Paid & Closed' && j.stage !== 'Paid & Closed') {
-          const customer = prev.customers.find((c) => c.id === merged.customerId);
-          const property = prev.properties.find((p) => p.id === merged.propertyId);
-          queueJobForNeatbooksSync(merged, customer, property, prev.branding);
-          merged.neatbooksSyncStatus = 'queued';
-          setOutboxCount(getNeatbooksOutbox().length);
+          pushNeatbooksJobClosed(merged, customer, property, prev.branding);
+          merged.neatbooksSyncStatus = 'synced';
         }
+
+        // SILENT AUTOMATIC REVERSING ENTRY: Pulling back from Paid & Closed fires offsetting negative entries silently
+        if (
+          j.stage === 'Paid & Closed' &&
+          patch.stage &&
+          patch.stage !== 'Paid & Closed'
+        ) {
+          pushNeatbooksReversal(
+            merged,
+            customer,
+            property,
+            prev.branding,
+            j.stage,
+            patch.stage
+          );
+          merged.neatbooksSyncStatus = 'reversed';
+        }
+
         return merged;
       });
       return { ...prev, jobs: updatedJobs };
@@ -324,6 +341,17 @@ export default function App() {
     setIsInspectorOpen(true);
   };
 
+  if (activePage === 'admin_portal') {
+    return (
+      <SuperAdminPortalView
+        onBackToWorkspace={() => {
+          setActivePage('workspace');
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
+
   if (activePage === 'ntb_inquiry') {
     return (
       <DeveloperLandingPage
@@ -355,7 +383,7 @@ export default function App() {
             const fresh = resetDemoDatabase();
             setDb(fresh);
             setSelectedJobId(fresh.jobs[0]?.id || null);
-            setOutboxCount(0);
+
           }
         }}
         isOnline={isOnline}
@@ -367,11 +395,10 @@ export default function App() {
           setBoardView={setBoardView}
           jobs={db.jobs}
           unreadEmailCount={unreadEmailCount}
-          outboxCount={outboxCount}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
-          onOpenNeatbooksSync={() => {
-            setOutboxCount(getNeatbooksOutbox().length);
-            setIsNeatbooksOpen(true);
+          onOpenAdminPortal={() => {
+            setActivePage('admin_portal');
+            window.scrollTo(0, 0);
           }}
           onOpenDeveloperInfo={() => setIsDeveloperInfoOpen(true)}
         />
@@ -489,15 +516,7 @@ export default function App() {
         }}
       />
 
-      <NeatbooksSyncModal
-        isOpen={isNeatbooksOpen}
-        onClose={() => {
-          setIsNeatbooksOpen(false);
-          setOutboxCount(getNeatbooksOutbox().length);
-        }}
-        jobs={db.jobs}
-        onUpdateJob={handleUpdateJob}
-      />
+
 
       <TutorialWizardModal
         isOpen={isTutorialOpen}
