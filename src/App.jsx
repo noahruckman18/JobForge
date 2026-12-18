@@ -17,6 +17,7 @@ import CrewFieldView from './components/CrewFieldView';
 import AnalyticsDashboardView from './components/AnalyticsDashboardView';
 import CommandPaletteModal from './components/CommandPaletteModal';
 import CustomerDirectoryView from './components/CustomerDirectoryView';
+import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 import {
   loadDatabase,
   saveDatabase,
@@ -49,6 +50,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [undoToast, setUndoToast] = useState(null);
   const [isCmdOpen, setIsCmdOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [activities, setActivities] = useState([]);
   const [historyPast, setHistoryPast] = useState([]);
   const [historyFuture, setHistoryFuture] = useState([]);
@@ -136,8 +138,14 @@ export default function App() {
         }
         return;
       }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '?' || e.key === '/')) {
+        e.preventDefault();
+        setIsShortcutsOpen((v) => !v);
+        return;
+      }
       if (e.key === 'Escape') {
         setIsCmdOpen(false);
+        setIsShortcutsOpen(false);
         setIsQuickLeadOpen(false);
         setIsInspectorOpen(false);
         return;
@@ -243,7 +251,7 @@ export default function App() {
         if (patch.stage === 'Paid & Closed' && j.stage !== 'Paid & Closed') {
           pushNeatbooksJobClosed(merged, customer, property, prev.branding);
           merged.neatbooksSyncStatus = 'synced';
-          showToast(`Synced "${merged.title}" to Neatbooks`, 'success');
+          showToast(`Marked "${merged.title}" as Paid & Closed`, 'success');
         }
 
         // SILENT AUTOMATIC REVERSING ENTRY: Pulling back from Paid & Closed fires offsetting negative entries silently
@@ -261,7 +269,7 @@ export default function App() {
             patch.stage
           );
           merged.neatbooksSyncStatus = 'reversed';
-          showToast(`Reversing entry sent to Neatbooks for "${merged.title}"`, 'amber');
+          showToast(`Reopened "${merged.title}"`, 'amber');
         }
 
         return merged;
@@ -693,6 +701,11 @@ export default function App() {
         }}
         onOpenBrandStudio={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
       />
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+      />
+
       <CommandPaletteModal
         isOpen={isCmdOpen}
         onClose={() => setIsCmdOpen(false)}

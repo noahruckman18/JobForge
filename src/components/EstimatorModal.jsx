@@ -713,7 +713,7 @@ export default function EstimatorModal({
                     ${fin.realNetProfit.toLocaleString()} ({fin.realMarginPct}%)
                   </p>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    Syncs directly to Neatbooks
+                    Updated automatically when closed
                   </p>
                 </div>
               </div>
