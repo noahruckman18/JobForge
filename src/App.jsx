@@ -7,7 +7,7 @@ import CrmInboxView from './components/CrmInboxView';
 import ContextInspectorPane from './components/ContextInspectorPane';
 import QuickLeadModal from './components/QuickLeadModal';
 import EstimatorModal from './components/EstimatorModal';
-import SuperAdminModal from './components/SuperAdminModal';
+import SettingsPageView from './components/SettingsPageView';
 import DeveloperInfoModal from './components/DeveloperInfoModal';
 import DeveloperLandingPage from './components/DeveloperLandingPage';
 import TutorialWizardModal from './components/TutorialWizardModal';
@@ -36,7 +36,6 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false);
-  const [isSuperAdminOpen, setIsSuperAdminOpen] = useState(false);
   const [isDeveloperInfoOpen, setIsDeveloperInfoOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(() => !hasCompletedTutorial());
 
@@ -345,6 +344,32 @@ export default function App() {
     setIsInspectorOpen(true);
   };
 
+  if (activePage === 'settings') {
+    return (
+      <SettingsPageView
+        branding={db.branding}
+        setBranding={(newBranding) => setDb((prev) => ({ ...prev, branding: newBranding }))}
+        serviceTemplates={db.serviceTemplates}
+        setServiceTemplates={(newTemplates) =>
+          setDb((prev) => ({ ...prev, serviceTemplates: newTemplates }))
+        }
+        onRerunTutorial={() => setIsTutorialOpen(true)}
+        onExportBackup={() => exportDatabaseJson(db)}
+        onResetDemo={() => {
+          if (window.confirm('Reset sample demo data & theme?')) {
+            const fresh = resetDemoDatabase();
+            setDb(fresh);
+            setSelectedJobId(fresh.jobs[0]?.id || null);
+          }
+        }}
+        onBackToWorkspace={() => {
+          setActivePage('workspace');
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
+
   if (activePage === 'customer_portal' && portalJobId) {
     const pJob = db.jobs.find((j) => j.id === portalJobId) || db.jobs[0];
     return (
@@ -407,7 +432,7 @@ export default function App() {
         todayFilter={todayFilter}
         setTodayFilter={setTodayFilter}
         onOpenQuickLead={() => setIsQuickLeadOpen(true)}
-        onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
+        onOpenSuperAdmin={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
         onExportBackup={() => exportDatabaseJson(db)}
         onResetDemo={() => {
           if (window.confirm('Reset sample demo data & theme?')) {
@@ -447,7 +472,7 @@ export default function App() {
             onSelectJob={(id) => setSelectedJobId(id)}
             setBoardView={setBoardView}
             setIsInspectorOpen={setIsInspectorOpen}
-            onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
+            onOpenSuperAdmin={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
             gmailAccessToken={gmailAccessToken}
             setGmailAccessToken={setGmailAccessToken}
           />
@@ -539,22 +564,12 @@ export default function App() {
         />
       )}
 
-      <SuperAdminModal
-        isOpen={isSuperAdminOpen}
-        onClose={() => setIsSuperAdminOpen(false)}
-        branding={db.branding}
-        setBranding={(newBranding) => setDb((prev) => ({ ...prev, branding: newBranding }))}
-        serviceTemplates={db.serviceTemplates}
-        setServiceTemplates={(newTemplates) =>
-          setDb((prev) => ({ ...prev, serviceTemplates: newTemplates }))
-        }
-        onRerunTutorial={() => setIsTutorialOpen(true)}
-      />
+
 
       <DeveloperInfoModal
         isOpen={isDeveloperInfoOpen}
         onClose={() => setIsDeveloperInfoOpen(false)}
-        onOpenBrandStudio={() => setIsSuperAdminOpen(true)}
+        onOpenBrandStudio={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
         onOpenInquiryPage={() => {
           setActivePage('ntb_inquiry');
           window.scrollTo(0, 0);
@@ -569,7 +584,7 @@ export default function App() {
           markTutorialCompleted(true);
           setIsTutorialOpen(false);
         }}
-        onOpenBrandStudio={() => setIsSuperAdminOpen(true)}
+        onOpenBrandStudio={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
       />
     </div>
   );
