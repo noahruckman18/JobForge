@@ -10,7 +10,11 @@ import {
   FilePlus2,
   Printer,
   TrendingUp,
+  Package,
+  Copy,
+  Check,
 } from 'lucide-react';
+import SignaturePad from './SignaturePad';
 import { calculateJobFinancials } from '../services/dataAdapter';
 import { EXPENSE_CATEGORIES } from '../data/seedData';
 
@@ -25,6 +29,8 @@ export default function EstimatorModal({
 }) {
   const [subTab, setSubTab] = useState('calculator');
   const [signerName, setSignerName] = useState(customer?.name || '');
+  const [sigDataUrl, setSigDataUrl] = useState(job?.estimate?.signatureDataUrl || '');
+  const [poCopied, setPoCopied] = useState(false);
 
   const [coDesc, setCoDesc] = useState('');
   const [coAmount, setCoAmount] = useState('');
@@ -94,6 +100,7 @@ export default function EstimatorModal({
       signed: true,
       signedBy: signerName.trim(),
       signedAt: new Date().toISOString().split('T')[0],
+      signatureDataUrl: sigDataUrl,
     };
     onUpdateJob(job.id, {
       estimate: signedPatch,
@@ -194,7 +201,8 @@ export default function EstimatorModal({
             { id: 'calculator', label: '1. Profit Calculator' },
             { id: 'proposal', label: '2. Branded Proposal & PDF' },
             { id: 'costing', label: `3. Actual Job Costs (${(job.actualExpenses || []).length})` },
-            { id: 'invoice', label: '4. Change Orders & Payments' },
+            { id: 'po', label: '4. Material PO' },
+            { id: 'invoice', label: '5. Change Orders & Payments' },
           ].map((t) => (
             <button
               key={t.id}
@@ -628,6 +636,13 @@ export default function EstimatorModal({
                         <p className="text-[11px] text-emerald-700">Date: {est.signedAt}</p>
                       </div>
                     </div>
+                    {est.signatureDataUrl && (
+                      <img
+                        src={est.signatureDataUrl}
+                        alt="Customer Signature"
+                        className="h-12 bg-white px-2 py-1 rounded-lg border border-emerald-200 object-contain"
+                      />
+                    )}
                   </div>
                 ) : (
                   <form
@@ -638,6 +653,7 @@ export default function EstimatorModal({
                       <PenTool className="w-4 h-4" style={{ color: branding.secondaryColor }} />
                       <span>Customer Digital Acceptance (Sign On-Site or via Link)</span>
                     </div>
+                    <SignaturePad onChange={setSigDataUrl} existingDataUrl={sigDataUrl} />
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         required
@@ -791,6 +807,92 @@ export default function EstimatorModal({
                     ))
                   )}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {subTab === 'po' && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-theme-card border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+                    <Package className="w-4 h-4 text-theme-accent" />
+                    Supplier Material Purchase Order (Costs Hidden from Homeowner)
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Ready to copy/send directly to ABC Supply, Beacon, or SRS Distribution for{' '}
+                    {property?.address}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const poText = [
+                      `MATERIAL PURCHASE ORDER — ${branding.companyName}`,
+                      `Job: ${job.title} (#${job.id.toUpperCase()})`,
+                      `Delivery Address: ${property?.address}`,
+                      `Requested Drop Date: ${job.scheduledDate || 'TBD'}`,
+                      `Contact: ${branding.ownerName} • ${branding.phone}`,
+                      '',
+                      'LINE ITEMS (incl. Waste Factor):',
+                      ...(est.items || []).map((i) => {
+                        const orderQty = (
+                          Number(i.quantity || 0) *
+                          (1 + Number(i.wastePct || 0) / 100)
+                        ).toFixed(1);
+                        return `- ${i.description}: ${orderQty} ${i.unit}(s) [base ${i.quantity} + ${i.wastePct}% waste]`;
+                      }),
+                    ].join('\n');
+                    navigator.clipboard.writeText(poText);
+                    setPoCopied(true);
+                    setTimeout(() => setPoCopied(false), 2000);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold"
+                >
+                  {poCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{poCopied ? 'PO Copied!' : 'Copy Material PO'}</span>
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-theme-card border border-white/10 overflow-hidden">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-theme-bg text-slate-400 uppercase text-[10px]">
+                    <tr>
+                      <th className="p-3">Material / Scope Item</th>
+                      <th className="p-3">Base Qty</th>
+                      <th className="p-3">Waste %</th>
+                      <th className="p-3 text-theme-accent">Order Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {(est.items || []).length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="p-6 text-center text-slate-500">
+                          Add line items in tab 1 (Profit Calculator) to generate a Material PO.
+                        </td>
+                      </tr>
+                    ) : (
+                      est.items.map((item) => {
+                        const orderQty = (
+                          Number(item.quantity || 0) *
+                          (1 + Number(item.wastePct || 0) / 100)
+                        ).toFixed(1);
+                        return (
+                          <tr key={item.id}>
+                            <td className="p-3 font-bold text-white">{item.description}</td>
+                            <td className="p-3 text-slate-300">
+                              {item.quantity} {item.unit}
+                            </td>
+                            <td className="p-3 text-slate-400">{item.wastePct}%</td>
+                            <td className="p-3 font-extrabold text-theme-accent">
+                              {orderQty} {item.unit}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

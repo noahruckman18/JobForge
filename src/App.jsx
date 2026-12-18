@@ -12,6 +12,9 @@ import DeveloperInfoModal from './components/DeveloperInfoModal';
 import DeveloperLandingPage from './components/DeveloperLandingPage';
 import TutorialWizardModal from './components/TutorialWizardModal';
 import SuperAdminPortalView from './components/SuperAdminPortalView';
+import CustomerPortalView from './components/CustomerPortalView';
+import CrewFieldView from './components/CrewFieldView';
+import AnalyticsDashboardView from './components/AnalyticsDashboardView';
 import {
   loadDatabase,
   saveDatabase,
@@ -40,6 +43,7 @@ export default function App() {
   const [selectedJobId, setSelectedJobId] = useState(() => loadDatabase().jobs[0]?.id || null);
   const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
+  const [portalJobId, setPortalJobId] = useState(null);
   const [gmailAccessToken, setGmailAccessToken] = useState('');
 
   useEffect(() => {
@@ -341,6 +345,33 @@ export default function App() {
     setIsInspectorOpen(true);
   };
 
+  if (activePage === 'customer_portal' && portalJobId) {
+    const pJob = db.jobs.find((j) => j.id === portalJobId) || db.jobs[0];
+    return (
+      <CustomerPortalView
+        job={pJob}
+        customer={db.customers.find((c) => c.id === pJob?.customerId)}
+        property={db.properties.find((p) => p.id === pJob?.propertyId)}
+        template={db.serviceTemplates.find((t) => t.id === pJob?.serviceTemplateId)}
+        branding={db.branding}
+        onUpdateJob={handleUpdateJob}
+        onBackToWorkspace={() => setActivePage('workspace')}
+      />
+    );
+  }
+
+  if (activePage === 'crew_view') {
+    return (
+      <CrewFieldView
+        jobs={db.jobs}
+        properties={db.properties}
+        branding={db.branding}
+        onUpdateJob={handleUpdateJob}
+        onExitCrewMode={() => setActivePage('workspace')}
+      />
+    );
+  }
+
   if (activePage === 'admin_portal') {
     return (
       <SuperAdminPortalView
@@ -396,6 +427,7 @@ export default function App() {
           jobs={db.jobs}
           unreadEmailCount={unreadEmailCount}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
+          onOpenCrewView={() => setActivePage('crew_view')}
           onOpenAdminPortal={() => {
             setActivePage('admin_portal');
             window.scrollTo(0, 0);
@@ -418,6 +450,15 @@ export default function App() {
             onOpenSuperAdmin={() => setIsSuperAdminOpen(true)}
             gmailAccessToken={gmailAccessToken}
             setGmailAccessToken={setGmailAccessToken}
+          />
+        ) : boardView === 'analytics' ? (
+          <AnalyticsDashboardView
+            jobs={db.jobs}
+            customers={db.customers}
+            branding={db.branding}
+            onSelectJob={(id) => setSelectedJobId(id)}
+            setBoardView={setBoardView}
+            setIsInspectorOpen={setIsInspectorOpen}
           />
         ) : boardView === 'schedule' ? (
           <ScheduleCalendarView
@@ -469,6 +510,10 @@ export default function App() {
             branding={db.branding}
             emails={db.emails || []}
             onAddEmail={handleAddEmail}
+            onOpenCustomerPortal={(id) => {
+              setPortalJobId(id);
+              setActivePage('customer_portal');
+            }}
           />
         )}
       </div>

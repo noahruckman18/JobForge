@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Users,
   Mail,
+  ExternalLink,
 } from 'lucide-react';
 import {
   PIPELINE_STAGES,
@@ -41,6 +42,7 @@ export default function ContextInspectorPane({
   branding,
   emails = [],
   onAddEmail,
+  onOpenCustomerPortal,
 }) {
   const [inspectorTab, setInspectorTab] = useState('inspector');
   const [newNoteText, setNewNoteText] = useState('');
@@ -700,6 +702,16 @@ export default function ContextInspectorPane({
             </span>
           )}
         </div>
+
+        {onOpenCustomerPortal && (
+          <button
+            onClick={() => onOpenCustomerPortal(job.id)}
+            className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-bold text-[#00D2FF] inline-flex items-center justify-center gap-1.5 transition"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Preview Homeowner Portal Link</span>
+          </button>
+        )}
 
         <div className="grid grid-cols-2 gap-2">
           <button
