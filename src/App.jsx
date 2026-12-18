@@ -40,10 +40,11 @@ export default function App() {
   const [isTutorialOpen, setIsTutorialOpen] = useState(() => !hasCompletedTutorial());
 
   const [selectedJobId, setSelectedJobId] = useState(() => loadDatabase().jobs[0]?.id || null);
-  const [isInspectorOpen, setIsInspectorOpen] = useState(true);
+  const [isInspectorOpen, setIsInspectorOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1280);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
   const [portalJobId, setPortalJobId] = useState(null);
   const [gmailAccessToken, setGmailAccessToken] = useState('');
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     saveDatabase(db);
@@ -63,6 +64,21 @@ export default function App() {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  const showToast = (message, tone = 'success') => {
+    setToast({ message, tone });
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && isInspectorOpen) {
+        setIsInspectorOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isInspectorOpen]);
 
   const handleAddEmail = (emailObj, dedupeById = false) => {
     setDb((prev) => {
@@ -150,6 +166,7 @@ export default function App() {
         if (patch.stage === 'Paid & Closed' && j.stage !== 'Paid & Closed') {
           pushNeatbooksJobClosed(merged, customer, property, prev.branding);
           merged.neatbooksSyncStatus = 'synced';
+          showToast(`Synced "${merged.title}" to Neatbooks`, 'success');
         }
 
         // SILENT AUTOMATIC REVERSING ENTRY: Pulling back from Paid & Closed fires offsetting negative entries silently
@@ -167,6 +184,7 @@ export default function App() {
             patch.stage
           );
           merged.neatbooksSyncStatus = 'reversed';
+          showToast(`Reversing entry sent to Neatbooks for "${merged.title}"`, 'amber');
         }
 
         return merged;
@@ -432,7 +450,6 @@ export default function App() {
         todayFilter={todayFilter}
         setTodayFilter={setTodayFilter}
         onOpenQuickLead={() => setIsQuickLeadOpen(true)}
-        onOpenSuperAdmin={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
         onExportBackup={() => exportDatabaseJson(db)}
         onResetDemo={() => {
           if (window.confirm('Reset sample demo data & theme?')) {
@@ -452,6 +469,7 @@ export default function App() {
           jobs={db.jobs}
           unreadEmailCount={unreadEmailCount}
           onOpenQuickLead={() => setIsQuickLeadOpen(true)}
+          onOpenSettings={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
           onOpenCrewView={() => setActivePage('crew_view')}
           onOpenAdminPortal={() => {
             setActivePage('admin_portal');
@@ -586,6 +604,22 @@ export default function App() {
         }}
         onOpenBrandStudio={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
       />
+      {toast && (
+        <div
+          className={`fixed bottom-16 md:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl shadow-2xl border text-xs font-extrabold flex items-center gap-2 transition-all ${
+            toast.tone === 'amber'
+              ? 'bg-amber-950/95 border-amber-500/50 text-amber-200'
+              : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+          }`}
+        >
+          <span
+            className={`w-2 h-2 rounded-full ${
+              toast.tone === 'amber' ? 'bg-amber-400' : 'bg-emerald-400'
+            }`}
+          />
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 }

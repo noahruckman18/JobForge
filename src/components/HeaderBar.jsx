@@ -3,7 +3,6 @@ import {
   Search,
   Plus,
   Download,
-  Palette,
   RotateCcw,
   Wifi,
   WifiOff,
@@ -21,7 +20,6 @@ export default function HeaderBar({
   todayFilter,
   setTodayFilter,
   onOpenQuickLead,
-  onOpenSuperAdmin,
   onExportBackup,
   onResetDemo,
   isOnline,
@@ -192,15 +190,6 @@ export default function HeaderBar({
             className="p-2 rounded-xl bg-theme-card hover:brightness-125 border border-white/10 text-slate-300 hover:text-white transition hidden md:inline-flex"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            onClick={onOpenSuperAdmin}
-            title="Customize Logo, Colors & Templates"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-theme-card hover:brightness-125 border border-white/15 text-xs font-bold text-theme-accent transition"
-          >
-            <Palette className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Theme / Admin</span>
           </button>
         </div>
       </div>

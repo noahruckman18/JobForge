@@ -10,6 +10,7 @@ import {
   PlusCircle,
   UserCog,
   HardHat,
+  Settings,
 } from 'lucide-react';
 
 export default function LeftDockRail({
@@ -18,6 +19,7 @@ export default function LeftDockRail({
   jobs,
   unreadEmailCount,
   onOpenQuickLead,
+  onOpenSettings,
   onOpenCrewView,
   onOpenAdminPortal,
   onOpenDeveloperInfo,
@@ -38,83 +40,127 @@ export default function LeftDockRail({
   ];
 
   return (
-    <aside className="hidden md:flex flex-col items-center w-[84px] shrink-0 bg-theme-surface border-r border-white/10 py-3 gap-1.5 select-none">
-      <button
-        onClick={onOpenQuickLead}
-        title="New Lead (<60s)"
-        className="w-10 h-10 rounded-xl flex items-center justify-center bg-theme-accent text-theme-accentText shadow-lg hover:brightness-110 transition mb-1"
-      >
-        <PlusCircle className="w-5 h-5 stroke-[2.25]" />
-      </button>
+    <>
+      {/* Desktop Left Dock Rail */}
+      <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-3 gap-1.5 select-none">
+        <button
+          onClick={onOpenQuickLead}
+          title="New Lead (<60s)"
+          className="w-10 h-10 rounded-xl flex items-center justify-center bg-theme-accent text-theme-accentText shadow-lg hover:brightness-110 transition mb-1"
+        >
+          <PlusCircle className="w-5 h-5 stroke-[2.25]" />
+        </button>
 
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active = boardView === item.id;
-        return (
-          <button
-            key={item.id}
-            onClick={() => setBoardView(item.id)}
-            title={item.label}
-            className={`relative group w-14 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
-              active
-                ? 'bg-theme-card text-theme-accent ring-1 ring-theme-accent/50 shadow-inner'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-theme-card/60'
-            }`}
-          >
-            <Icon className="w-4 h-4" />
-            <span className="text-[8.5px] font-bold tracking-tight">{item.label}</span>
-            {item.badge > 0 && (
-              <span
-                className={`absolute -top-1 -right-1 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-extrabold flex items-center justify-center ${
-                  active
-                    ? 'bg-theme-accent text-theme-accentText'
-                    : 'bg-theme-card text-slate-300 border border-white/15'
-                }`}
-              >
-                {item.badge}
-              </span>
-            )}
-          </button>
-        );
-      })}
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = boardView === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setBoardView(item.id)}
+              title={item.label}
+              className={`relative group w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
+                active
+                  ? 'bg-theme-card text-theme-accent ring-1 ring-theme-accent/50 shadow-inner'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-theme-card/60'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="text-[8.5px] font-bold tracking-tight">{item.label}</span>
+              {item.badge > 0 && (
+                <span
+                  className={`absolute -top-1 -right-1 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-extrabold flex items-center justify-center ${
+                    active
+                      ? 'bg-theme-accent text-theme-accentText'
+                      : 'bg-theme-card text-slate-300 border border-white/15'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
 
-      {/* Crew Field View Button */}
-      <button
-        onClick={onOpenCrewView}
-        title="Crew Field View (No pricing or margins shown)"
-        className="w-14 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-amber-300 hover:bg-amber-950/30 border border-amber-500/20 transition mt-0.5"
-      >
-        <HardHat className="w-4 h-4" />
-        <span className="text-[8.5px] font-bold tracking-tight">Crew View</span>
-      </button>
+        {/* Crew Field View Button */}
+        <button
+          onClick={onOpenCrewView}
+          title="Crew Field View (No pricing or margins shown)"
+          className="w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-amber-300 hover:bg-amber-950/30 border border-amber-500/20 transition mt-0.5"
+        >
+          <HardHat className="w-4 h-4" />
+          <span className="text-[8.5px] font-bold tracking-tight">Crew View</span>
+        </button>
 
-      {/* NTB Super-Admin Portal Button */}
-      <button
-        onClick={onOpenAdminPortal}
-        title="NTB Super-Admin Portal (Provision Users & Auto-Sync)"
-        className="w-14 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#00D2FF] hover:bg-cyan-950/40 border border-[#00D2FF]/25 transition"
-      >
-        <UserCog className="w-4 h-4" />
-        <span className="text-[8.5px] font-bold tracking-tight">Admin</span>
-      </button>
+        {/* Dedicated Settings Button (Contractor's Brand, Templates, Gmail) */}
+        <button
+          onClick={onOpenSettings}
+          title="Workspace Settings (Brand, Templates & Gmail)"
+          className="w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-200 hover:text-theme-accent hover:bg-theme-card border border-white/10 transition mt-0.5"
+        >
+          <Settings className="w-4 h-4" />
+          <span className="text-[8.5px] font-bold tracking-tight">Settings</span>
+        </button>
 
-      {/* Bottom-Left Clickable NTB Development Signature Badge */}
-      <button
-        onClick={onOpenDeveloperInfo}
-        title="About NTB Development & NTB Financial"
-        className="mt-auto pt-2 border-t border-white/10 w-full flex flex-col items-center gap-1 group px-1.5 opacity-85 hover:opacity-100 transition cursor-pointer"
-      >
-        <div className="w-8 h-8 rounded-xl overflow-hidden bg-theme-card border border-cyan-400/25 group-hover:border-[#00D2FF] transition flex items-center justify-center">
-          <img
-            src={'./ntb-app-icon-color.jpeg'}
-            alt="NTB Development"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <span className="text-[8px] font-extrabold text-slate-300 group-hover:text-[#00D2FF]">
-          NTB Dev
-        </span>
-      </button>
-    </aside>
+        {/* NTB Super-Admin Portal Button */}
+        <button
+          onClick={onOpenAdminPortal}
+          title="NTB Admin Portal (Multi-Tenant Provisioning & Auto-Sync)"
+          className="w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#00D2FF] hover:bg-cyan-950/40 border border-[#00D2FF]/25 transition"
+        >
+          <UserCog className="w-4 h-4" />
+          <span className="text-[8.5px] font-bold tracking-tight">NTB Admin</span>
+        </button>
+
+        {/* Bottom-Left Clickable NTB Development Signature Badge */}
+        <button
+          onClick={onOpenDeveloperInfo}
+          title="About NTB Development & NTB Financial"
+          className="mt-auto pt-2 border-t border-white/10 w-full flex flex-col items-center gap-1 group px-1.5 opacity-85 hover:opacity-100 transition cursor-pointer"
+        >
+          <div className="w-8 h-8 rounded-xl overflow-hidden bg-theme-card border border-cyan-400/25 group-hover:border-[#00D2FF] transition flex items-center justify-center">
+            <img
+              src={'./ntb-app-icon-color.jpeg'}
+              alt="NTB Development"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <span className="text-[8px] font-extrabold text-slate-300 group-hover:text-[#00D2FF]">
+            NTB Dev
+          </span>
+        </button>
+      </aside>
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-theme-surface/95 backdrop-blur-xl border-t border-white/10 px-2 py-1.5 flex items-center justify-around">
+        {[
+          { id: 'pipeline', label: 'Pipeline', icon: LayoutGrid, action: () => setBoardView('pipeline') },
+          { id: 'inbox', label: 'Inbox', icon: Mail, badge: unreadEmailCount, action: () => setBoardView('inbox') },
+          { id: 'schedule', label: 'Schedule', icon: Calendar, action: () => setBoardView('schedule') },
+          { id: 'analytics', label: 'Reports', icon: BarChart3, action: () => setBoardView('analytics') },
+          { id: 'settings', label: 'Settings', icon: Settings, action: onOpenSettings },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = boardView === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={item.action}
+              className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition ${
+                active ? 'text-theme-accent bg-theme-card' : 'text-slate-400'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{item.label}</span>
+              {item.badge > 0 && (
+                <span className="absolute -top-0.5 right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[8px] font-extrabold flex items-center justify-center bg-theme-accent text-theme-accentText">
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    </>
   );
 }
