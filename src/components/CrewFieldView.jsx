@@ -9,7 +9,7 @@ import {
   ArrowLeft,
   Shield,
 } from 'lucide-react';
-import { CREW_OPTIONS, PHOTO_CHECKLIST_ITEMS } from '../data/seedData';
+import { CREW_OPTIONS, PHOTO_CHECKLIST_ITEMS, SAFETY_CHECKLIST_ITEMS } from '../data/seedData';
 
 export default function CrewFieldView({
   jobs,
@@ -130,6 +130,62 @@ export default function CrewFieldView({
                     <strong className="text-white">Field Specs:</strong> {job.measurements}
                   </p>
                 )}
+
+                {/* Job-Site Safety & Pre-Start Checklist (OSHA-Friendly) */}
+                <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2.5">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                      Pre-Start Safety Checklist (OSHA-Friendly)
+                    </span>
+                    {job.safetySignedAt && (
+                      <span className="text-[10px] font-bold text-emerald-300">
+                        Signed off: {job.safetySignedAt}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {SAFETY_CHECKLIST_ITEMS.map((sItem) => {
+                      const checked = Boolean(job.safetyChecks?.[sItem.id]);
+                      return (
+                        <label
+                          key={sItem.id}
+                          className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              const nextChecks = {
+                                ...(job.safetyChecks || {}),
+                                [sItem.id]: !checked,
+                              };
+                              onUpdateJob(job.id, { safetyChecks: nextChecks });
+                            }}
+                          />
+                          <span className={checked ? 'line-through text-slate-400' : ''}>
+                            {sItem.label}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateJob(job.id, {
+                        safetySignedAt: new Date().toLocaleString([], {
+                          month: 'short',
+                          day: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }),
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold"
+                  >
+                    Sign Off Safety Check
+                  </button>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {PHOTO_CHECKLIST_ITEMS.map((item) => {

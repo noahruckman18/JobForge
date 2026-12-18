@@ -84,6 +84,12 @@ export const INITIAL_BRANDING = {
   developerFullLogoUrl: './ntb-enterprises-color.jpeg',
   colorMode: 'dark',
   minMarginPct: 25,
+  googleReviewUrl: 'https://g.page/r/velox-exteriors/review',
+  customFieldDefs: [
+    { id: 'cf-permit', label: 'Permit #' },
+    { id: 'cf-hoa', label: 'HOA Approval' },
+    { id: 'cf-gate', label: 'Gate Code' },
+  ],
 };
 
 export const INITIAL_SERVICE_TEMPLATES = [
@@ -689,4 +695,13 @@ export const INITIAL_PRICEBOOK = [
     subLaborCost: 25,
     sellingPrice: 85,
   },
+];
+
+
+export const SAFETY_CHECKLIST_ITEMS = [
+  { id: 'harnesses', label: 'Harnesses, Ropes & Anchors Inspected' },
+  { id: 'ladders', label: 'Ladders Tied Off & Ground Level Verified' },
+  { id: 'dumpster', label: 'Dumpster Pad & Driveway Protection Placed' },
+  { id: 'powerlines', label: 'Overhead Power Lines & Obstacles Cleared' },
+  { id: 'magnet', label: 'Final Nail Magnet Sweep Scheduled' },
 ];

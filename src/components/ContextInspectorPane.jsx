@@ -16,7 +16,10 @@ import {
   Users,
   Mail,
   ExternalLink,
+  Pencil,
+  Star,
 } from 'lucide-react';
+import RoofSketchpadModal from './RoofSketchpadModal';
 import {
   PIPELINE_STAGES,
   HOLD_STATUSES,
@@ -50,6 +53,8 @@ export default function ContextInspectorPane({
   const [photoChecklistId, setPhotoChecklistId] = useState('before');
   const [photoCaption, setPhotoCaption] = useState('');
   const [quickEmailBody, setQuickEmailBody] = useState('');
+  const [newLogText, setNewLogText] = useState('');
+  const [isSketchOpen, setIsSketchOpen] = useState(false);
 
   if (!isOpen || !job) return null;
 
@@ -237,6 +242,14 @@ export default function ContextInspectorPane({
                   {property?.roofSquares || '28.5 Sq'} • {property?.roofPitch || '6/12'}
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsSketchOpen(true)}
+                className="absolute top-2.5 right-24 px-2.5 py-1 rounded-lg bg-theme-accent text-theme-accentText border border-white/15 text-[10px] font-extrabold inline-flex items-center gap-1 transition"
+              >
+                <Pencil className="w-3 h-3" />
+                <span>Sketch</span>
+              </button>
               <a
                 href={`https://maps.google.com/?q=${encodeURIComponent(property?.address || '')}`}
                 target="_blank"
@@ -404,6 +417,83 @@ export default function ContextInspectorPane({
                   );
                 })}
               </div>
+            </div>
+
+            {/* Custom Fields (Configured in Settings) */}
+            {(branding?.customFieldDefs || []).length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-theme-card/85 p-3 rounded-2xl border border-white/10">
+                {branding.customFieldDefs.map((cf) => (
+                  <div key={cf.id}>
+                    <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
+                      {cf.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={job.customFields?.[cf.id] || ''}
+                      onChange={(e) =>
+                        onUpdateJob(job.id, {
+                          customFields: {
+                            ...(job.customFields || {}),
+                            [cf.id]: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="—"
+                      className="w-full px-2 py-1 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Daily Field Log / Site Diary */}
+            <div className="bg-theme-card/85 p-3 rounded-2xl border border-white/10 space-y-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 block">
+                Daily Field Log / Site Diary
+              </span>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newLogText.trim()) return;
+                  const entry = {
+                    id: `dl-${Date.now()}`,
+                    text: newLogText.trim(),
+                    time: new Date().toLocaleString([], {
+                      month: 'short',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }),
+                  };
+                  onUpdateJob(job.id, { fieldLogs: [entry, ...(job.fieldLogs || [])] });
+                  setNewLogText('');
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  type="text"
+                  value={newLogText}
+                  onChange={(e) => setNewLogText(e.target.value)}
+                  placeholder="Crew check-in, material drop, inspection..."
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-lg bg-theme-accent text-theme-accentText text-[11px] font-extrabold"
+                >
+                  Log
+                </button>
+              </form>
+              {(job.fieldLogs || []).length > 0 && (
+                <div className="space-y-1.5 max-h-28 overflow-y-auto pt-1">
+                  {job.fieldLogs.map((l) => (
+                    <div key={l.id} className="text-[11px] text-slate-300 flex justify-between gap-2">
+                      <span>{l.text}</span>
+                      <span className="text-[10px] text-slate-500 shrink-0">{l.time}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -703,6 +793,18 @@ export default function ContextInspectorPane({
           )}
         </div>
 
+        {job.stage === 'Paid & Closed' && (
+          <a
+            href={`sms:${customer?.phone || ''}?body=${encodeURIComponent(
+              `Hi ${firstName}, thank you for trusting ${company} with your project at ${shortAddr}! If you loved our work, we'd really appreciate a quick Google review: ${branding?.googleReviewUrl || ''}`
+            )}`}
+            className="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] font-extrabold text-amber-300 inline-flex items-center justify-center gap-1.5 transition"
+          >
+            <Star className="w-3.5 h-3.5" />
+            <span>Send Google Review Request SMS</span>
+          </a>
+        )}
+
         {onOpenCustomerPortal && (
           <button
             onClick={() => onOpenCustomerPortal(job.id)}
@@ -731,6 +833,25 @@ export default function ContextInspectorPane({
           </a>
         </div>
       </div>
+      <RoofSketchpadModal
+        isOpen={isSketchOpen}
+        onClose={() => setIsSketchOpen(false)}
+        aerialUrl={property?.aerialImageUrl}
+        jobTitle={job.title}
+        onSaveToPhotos={(dataUrl) => {
+          const photoObj = {
+            id: `p-sketch-${Date.now()}`,
+            phase: 'before',
+            checklistId: 'before',
+            caption: 'Annotated Roof Sketch / Damage Map',
+            url: dataUrl,
+            shareWithHomeowner: true,
+            synced: isOnline,
+          };
+          onUpdateJob(job.id, { photos: [photoObj, ...(job.photos || [])] });
+          setInspectorTab('photos');
+        }}
+      />
     </aside>
   );
 }

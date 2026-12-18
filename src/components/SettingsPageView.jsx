@@ -236,6 +236,38 @@ export default function SettingsPageView({
                 />
               </div>
 
+              {/* Google Review Link & Custom Fields Builder */}
+              <div className="p-4 rounded-2xl bg-theme-card border border-white/10 space-y-3">
+                <div>
+                  <p className="text-xs font-extrabold text-white">Google Review Link (Used on Closed Jobs)</p>
+                  <input
+                    type="url"
+                    value={branding.googleReviewUrl || ''}
+                    onChange={(e) => setBranding({ ...branding, googleReviewUrl: e.target.value })}
+                    placeholder="https://g.page/r/your-business/review"
+                    className="mt-1 w-full px-3 py-2 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
+                  />
+                </div>
+                <div className="pt-2 border-t border-white/10 space-y-2">
+                  <p className="text-xs font-extrabold text-white">Custom Job Fields (Appear on Every Job Inspector)</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {(branding.customFieldDefs || []).map((cf, idx) => (
+                      <input
+                        key={cf.id}
+                        type="text"
+                        value={cf.label}
+                        onChange={(e) => {
+                          const next = [...(branding.customFieldDefs || [])];
+                          next[idx] = { ...cf, label: e.target.value };
+                          setBranding({ ...branding, customFieldDefs: next });
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs font-bold text-white"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">Company Name</label>

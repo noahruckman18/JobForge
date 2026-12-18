@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Search,
   Plus,
@@ -10,6 +10,7 @@ import {
   Calendar,
   Clock,
   AlertTriangle,
+  Bell,
 } from 'lucide-react';
 
 export default function HeaderBar({
@@ -23,7 +24,9 @@ export default function HeaderBar({
   onExportBackup,
   onResetDemo,
   isOnline,
+  activities = [],
 }) {
+  const [showNotifs, setShowNotifs] = useState(false);
   const todayStr = new Date().toISOString().split('T')[0];
   const activeJobs = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed');
 
@@ -175,6 +178,42 @@ export default function HeaderBar({
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Quick Lead</span>
           </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowNotifs((v) => !v)}
+              title="Activity Feed"
+              className="relative p-2 rounded-xl bg-theme-card hover:brightness-125 border border-white/10 text-slate-300 hover:text-white transition"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              {activities.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-theme-accent text-theme-accentText text-[8px] font-black flex items-center justify-center">
+                  {Math.min(activities.length, 9)}
+                </span>
+              )}
+            </button>
+            {showNotifs && (
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-theme-surface border border-white/15 shadow-2xl p-3 z-50 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-extrabold text-white border-b border-white/10 pb-1.5">
+                  <span>Recent Activity</span>
+                  <button onClick={() => setShowNotifs(false)} className="text-slate-400">Close</button>
+                </div>
+                {activities.length === 0 ? (
+                  <p className="text-[11px] text-slate-400 py-3 text-center">No recent updates yet.</p>
+                ) : (
+                  <div className="max-h-56 overflow-y-auto space-y-1.5">
+                    {activities.slice(0, 12).map((a) => (
+                      <div key={a.id} className="text-[11px] p-2 rounded-lg bg-theme-card border border-white/5">
+                        <p className="text-slate-200 font-semibold">{a.text}</p>
+                        <p className="text-[9px] text-slate-500 mt-0.5">{a.time}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           <button
             onClick={onExportBackup}

@@ -49,6 +49,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [undoToast, setUndoToast] = useState(null);
   const [isCmdOpen, setIsCmdOpen] = useState(false);
+  const [activities, setActivities] = useState([]);
   const [historyPast, setHistoryPast] = useState([]);
   const [historyFuture, setHistoryFuture] = useState([]);
 
@@ -73,6 +74,7 @@ export default function App() {
 
   const showToast = (message, tone = 'success') => {
     setToast({ message, tone });
+    setActivities((prev) => [{ id: `act-${Date.now()}`, text: message, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, ...prev.slice(0, 29)]);
     setTimeout(() => setToast(null), 3200);
   };
 
@@ -537,6 +539,7 @@ export default function App() {
           }
         }}
         isOnline={isOnline}
+        activities={activities}
       />
 
       <div className="flex-1 flex min-h-0 overflow-hidden">

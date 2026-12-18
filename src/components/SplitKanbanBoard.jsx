@@ -13,7 +13,7 @@ import {
   List,
 } from 'lucide-react';
 import { PIPELINE_STAGES, HOLD_STATUSES, STAGE_ACCENTS } from '../data/seedData';
-import { calculateJobFinancials } from '../services/dataAdapter';
+import { calculateJobFinancials, exportJobsToCsv } from '../services/dataAdapter';
 
 const PHASE_GROUPS = [
   {
@@ -64,6 +64,8 @@ export default function SplitKanbanBoard({
 }) {
   const [viewMode, setViewMode] = useState('board'); // 'board' | 'list'
   const [stageFilter, setStageFilter] = useState('ALL');
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkStage, setBulkStage] = useState('Approved');
   const [draggedJobId, setDraggedJobId] = useState(null);
   const [dragOverPhase, setDragOverPhase] = useState(null);
 
@@ -246,11 +248,59 @@ export default function SplitKanbanBoard({
         </div>
       ) : viewMode === 'list' || boardView === 'closed' ? (
         /* Clean Full-Width List / Table View */
-        <div className="flex-1 overflow-auto p-3.5">
+        <div className="flex-1 overflow-auto p-3.5 space-y-2.5">
+          {selectedIds.length > 0 && (
+            <div className="px-4 py-2.5 rounded-xl bg-theme-card border border-theme-accent/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-extrabold text-white">
+                {selectedIds.length} job(s) selected
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={bulkStage}
+                  onChange={(e) => setBulkStage(e.target.value)}
+                  className="px-2.5 py-1 rounded-lg bg-theme-surface border border-white/15 text-xs font-bold text-white"
+                >
+                  {PIPELINE_STAGES.map((s) => (
+                    <option key={s} value={s}>
+                      Move to: {s}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectedIds.forEach((id) => onMoveStage(id, bulkStage, ''));
+                    setSelectedIds([]);
+                  }}
+                  className="px-3 py-1 rounded-lg bg-theme-accent text-theme-accentText font-extrabold"
+                >
+                  Apply
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const subset = displayJobs.filter((j) => selectedIds.includes(j.id));
+                    exportJobsToCsv(subset, customers, properties);
+                  }}
+                  className="px-3 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold"
+                >
+                  Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  className="px-2 py-1 text-slate-400 hover:text-white font-bold"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
           <div className="rounded-2xl bg-theme-surface border border-white/10 overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[760px]">
               <thead>
                 <tr className="border-b border-white/10 bg-theme-card/60 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <th className="py-3 px-3 w-8"><input type="checkbox" checked={displayJobs.length > 0 && selectedIds.length === displayJobs.length} onChange={(e) => setSelectedIds(e.target.checked ? displayJobs.map((j) => j.id) : [])} /></th>
                   <th className="py-3 px-4">Customer &amp; Job</th>
                   <th className="py-3 px-3">Stage</th>
                   <th className="py-3 px-3">Crew</th>
@@ -290,6 +340,7 @@ export default function SplitKanbanBoard({
                             : 'hover:bg-theme-card/50'
                         }`}
                       >
+                        <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={selectedIds.includes(job.id)} onChange={() => setSelectedIds((prev) => prev.includes(job.id) ? prev.filter((x) => x !== job.id) : [...prev, job.id])} /></td>
                         <td className="py-3 px-4">
                           <div className="font-extrabold text-white">{customer?.name}</div>
                           <div className="text-[11px] text-slate-400 truncate max-w-[260px]">
