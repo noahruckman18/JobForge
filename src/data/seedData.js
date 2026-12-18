@@ -82,6 +82,8 @@ export const INITIAL_BRANDING = {
   developerTagline: 'Web & Software Engineering',
   developerLogoUrl: './ntb-app-icon-color.jpeg',
   developerFullLogoUrl: './ntb-enterprises-color.jpeg',
+  colorMode: 'dark',
+  minMarginPct: 25,
 };
 
 export const INITIAL_SERVICE_TEMPLATES = [
@@ -632,5 +634,59 @@ export const INITIAL_EMAILS = [
     date: 'Dec 07, 2:15 PM',
     unread: false,
     labelName: 'JobForge',
+  },
+];
+
+
+export const INITIAL_PRICEBOOK = [
+  {
+    id: 'pb-1',
+    description: 'Architectural Shingle Tear-Off & Full System Install',
+    unit: 'square',
+    quantity: 1,
+    wastePct: 10,
+    materialCost: 150,
+    subLaborCost: 90,
+    sellingPrice: 560,
+  },
+  {
+    id: 'pb-2',
+    description: '6" Seamless Aluminum Gutters & Downspouts',
+    unit: 'linear_foot',
+    quantity: 1,
+    wastePct: 5,
+    materialCost: 4.25,
+    subLaborCost: 3.0,
+    sellingPrice: 17.5,
+  },
+  {
+    id: 'pb-3',
+    description: 'Ridge Vent Installation',
+    unit: 'linear_foot',
+    quantity: 1,
+    wastePct: 5,
+    materialCost: 2.5,
+    subLaborCost: 2.0,
+    sellingPrice: 11.0,
+  },
+  {
+    id: 'pb-4',
+    description: 'Roll-Off Dumpster & Haul-Away Fee',
+    unit: 'flat',
+    quantity: 1,
+    wastePct: 0,
+    materialCost: 450,
+    subLaborCost: 0,
+    sellingPrice: 650,
+  },
+  {
+    id: 'pb-5',
+    description: 'OSB Roof Decking Sheet Replacement',
+    unit: 'flat',
+    quantity: 1,
+    wastePct: 0,
+    materialCost: 28,
+    subLaborCost: 25,
+    sellingPrice: 85,
   },
 ];

@@ -1,10 +1,10 @@
-# JobForge CRM — `dev-full-suite` Branch (v5.6)
+# JobForge CRM — `dev-full-suite` Branch (v5.7)
 
 Engineered by **NTB Development** (part of **NTB Enterprise LLC** alongside **NTB Financial**).
 
-## What's New in v5.6
-- **4-Phase Grouped Pipeline Board (`SplitKanbanBoard.jsx`):** Fits all 4 core phases (**Leads & Visits**, **Quoting**, **Approved & Active**, **Awaiting Payment**) on one screen with zero horizontal scrolling on desktop/laptop.
-- **Clean List / Table View Toggle + Stage Filter Pills:** Switch between **Board** and **List** views anytime, and filter to any exact stage with one click.
-- **Inline Stage Dropdown on Every Card:** Move jobs across all 9 stages in two clicks without relying on drag-and-drop.
-- **Settings Moved to Left Navigation Rail (`LeftDockRail.jsx`, `HeaderBar.jsx`):** Cleanly separated **Settings** (contractor brand, templates, Gmail) from **NTB Admin** (multi-tenant provisioning portal), plus a **Mobile Fixed Bottom Navigation Bar**.
-- **UX Polish (`App.jsx`):** Inspector collapses by default on narrower screens (<1280px), closes on **Escape**, and shows a subtle bottom-right toast notification on silent Neatbooks auto-syncs and reversing entries.
+## What's New in v5.7
+- **Global Undo / Redo:** Press **`Ctrl+Z`** (`Cmd+Z`) to undo and **`Ctrl+Y`** (`Cmd+Shift+Z`) to redo. A **bottom-left Undo popup** automatically appears on changes and times out after **3 seconds**.
+- **Command Palette (`Ctrl+K` / `Cmd+K`)** & keyboard shortcuts (`N` for New Lead, `/` to focus search, `Esc` to close).
+- **Light / Dark / System Mode** toggle + **Minimum Margin Guardrail (%)** + **Reusable Line-Item Pricebook Catalog** inside **Settings**.
+- **Customer Directory (`Customers` tab)** with lifetime value and property history.
+- **CSV Export** helper (`exportJobsToCsv`) ready for Excel / Google Sheets.

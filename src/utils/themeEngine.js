@@ -15,11 +15,24 @@ export function getContrastTextColor(hex) {
   return yiq >= 145 ? '#090B0E' : '#FFFFFF';
 }
 
+export function resolveColorMode(colorMode = 'dark') {
+  if (colorMode === 'system') {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    return 'dark';
+  }
+  return colorMode === 'light' ? 'light' : 'dark';
+}
+
 export function applyThemeToDocument(branding) {
   const root = document.documentElement;
-  const bgColor = branding.bgColor || '#090B0E';
-  const primaryColor = branding.primaryColor || '#11141B';
-  const cardColor = branding.cardColor || '#181D27';
+  const mode = resolveColorMode(branding.colorMode || 'dark');
+  const isLight = mode === 'light';
+
+  const bgColor = isLight ? '#F1F5F9' : branding.bgColor || '#090B0E';
+  const primaryColor = isLight ? '#FFFFFF' : branding.primaryColor || '#11141B';
+  const cardColor = isLight ? '#FFFFFF' : branding.cardColor || '#181D27';
   const accentColor = branding.accentColor || '#FFA500';
   const secondaryColor = branding.secondaryColor || '#E10600';
   const accentTextColor = getContrastTextColor(accentColor);
@@ -30,6 +43,14 @@ export function applyThemeToDocument(branding) {
   root.style.setProperty('--jf-accent', accentColor);
   root.style.setProperty('--jf-secondary', secondaryColor);
   root.style.setProperty('--jf-accent-text', accentTextColor);
+
+  if (isLight) {
+    root.classList.remove('dark');
+    root.classList.add('light-mode');
+  } else {
+    root.classList.add('dark');
+    root.classList.remove('light-mode');
+  }
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {

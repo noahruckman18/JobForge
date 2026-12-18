@@ -14,6 +14,12 @@ import {
   ShieldCheck,
   Download,
   RotateCcw,
+  Sun,
+  Moon,
+  Monitor,
+  BookOpen,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { THEME_PRESETS } from '../utils/themeEngine';
 import { extractColorsFromLogo } from '../utils/colorExtractor';
@@ -22,6 +28,7 @@ import { getGmailConfig, saveGmailConfig } from '../services/gmailService';
 const TABS = [
   { id: 'brand', label: 'Brand & Theme', icon: Palette, desc: 'Logo, colors & presets' },
   { id: 'templates', label: 'Proposal Templates', icon: FileText, desc: 'Scope, exclusions & warranties' },
+  { id: 'pricebook', label: 'Pricebook Catalog', icon: BookOpen, desc: 'Reusable quote line items' },
   { id: 'gmail', label: 'Google Workspace Inbox', icon: Mail, desc: 'JobForge folder OAuth sync' },
   { id: 'system', label: 'System & Walkthrough', icon: PlayCircle, desc: 'Tour, backups & reset' },
 ];
@@ -31,6 +38,8 @@ export default function SettingsPageView({
   setBranding,
   serviceTemplates,
   setServiceTemplates,
+  pricebook = [],
+  setPricebook,
   onRerunTutorial,
   onExportBackup,
   onResetDemo,
@@ -170,6 +179,61 @@ export default function SettingsPageView({
                 <p className="text-xs text-slate-400 mt-0.5">
                   Upload any contractor logo to automatically extract colors and skin the entire CRM.
                 </p>
+              </div>
+
+              {/* Light / Dark / System Mode Switcher */}
+              <div className="p-4 rounded-2xl bg-theme-card border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-extrabold text-white">Appearance Mode</p>
+                  <p className="text-[11px] text-slate-400">
+                    Choose Dark, Light (great for bright outdoor sunlight), or follow your System setting
+                  </p>
+                </div>
+                <div className="inline-flex items-center p-1 rounded-xl bg-theme-surface border border-white/10 gap-1">
+                  {[
+                    { id: 'light', label: 'Light', icon: Sun },
+                    { id: 'dark', label: 'Dark', icon: Moon },
+                    { id: 'system', label: 'System', icon: Monitor },
+                  ].map((m) => {
+                    const MIcon = m.icon;
+                    const active = (branding.colorMode || 'dark') === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setBranding({ ...branding, colorMode: m.id })}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                          active
+                            ? 'bg-theme-accent text-theme-accentText'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <MIcon className="w-3.5 h-3.5" />
+                        <span>{m.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Minimum Target Profit Margin Alert */}
+              <div className="p-4 rounded-2xl bg-theme-card border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-extrabold text-white">Minimum Net Margin Guardrail (%)</p>
+                  <p className="text-[11px] text-slate-400">
+                    Profit Calculator highlights quotes in amber/red when net margin drops below this threshold
+                  </p>
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  max="90"
+                  value={branding.minMarginPct ?? 25}
+                  onChange={(e) =>
+                    setBranding({ ...branding, minMarginPct: Number(e.target.value) })
+                  }
+                  className="w-24 px-3 py-2 rounded-xl bg-theme-surface border border-white/15 text-sm font-extrabold text-white text-center"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -460,6 +524,113 @@ export default function SettingsPageView({
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* TAB: PRICEBOOK CATALOG */}
+          {activeTab === 'pricebook' && (
+            <div className="rounded-2xl bg-theme-surface border border-white/10 p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-black text-white">Reusable Line-Item Pricebook</h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Save common roofing/exterior items here to drop them into any quote in one click.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [
+                      ...pricebook,
+                      {
+                        id: `pb-${Date.now()}`,
+                        description: 'New Catalog Item',
+                        unit: 'square',
+                        quantity: 1,
+                        wastePct: 10,
+                        materialCost: 100,
+                        subLaborCost: 75,
+                        sellingPrice: 400,
+                      },
+                    ];
+                    if (setPricebook) setPricebook(next);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Pricebook Item</span>
+                </button>
+              </div>
+
+              <div className="space-y-2.5">
+                {pricebook.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-xl bg-theme-card border border-white/10 grid grid-cols-1 sm:grid-cols-6 gap-2 items-center text-xs"
+                  >
+                    <input
+                      type="text"
+                      value={item.description}
+                      onChange={(e) =>
+                        setPricebook(
+                          pricebook.map((p) =>
+                            p.id === item.id ? { ...p, description: e.target.value } : p
+                          )
+                        )
+                      }
+                      className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 font-bold text-white"
+                    />
+                    <select
+                      value={item.unit}
+                      onChange={(e) =>
+                        setPricebook(
+                          pricebook.map((p) =>
+                            p.id === item.id ? { ...p, unit: e.target.value } : p
+                          )
+                        )
+                      }
+                      className="px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
+                    >
+                      <option value="square">Square</option>
+                      <option value="linear_foot">Linear Ft</option>
+                      <option value="flat">Flat</option>
+                    </select>
+                    <input
+                      type="number"
+                      value={item.materialCost}
+                      onChange={(e) =>
+                        setPricebook(
+                          pricebook.map((p) =>
+                            p.id === item.id ? { ...p, materialCost: Number(e.target.value) } : p
+                          )
+                        )
+                      }
+                      placeholder="Mat $"
+                      className="px-2 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-white"
+                    />
+                    <input
+                      type="number"
+                      value={item.sellingPrice}
+                      onChange={(e) =>
+                        setPricebook(
+                          pricebook.map((p) =>
+                            p.id === item.id ? { ...p, sellingPrice: Number(e.target.value) } : p
+                          )
+                        )
+                      }
+                      placeholder="Sell $"
+                      className="px-2 py-1.5 rounded-lg bg-theme-surface border border-theme-accent font-bold text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPricebook(pricebook.filter((p) => p.id !== item.id))}
+                      className="p-1.5 text-slate-400 hover:text-rose-400 justify-self-end"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

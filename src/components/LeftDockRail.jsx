@@ -11,6 +11,7 @@ import {
   UserCog,
   HardHat,
   Settings,
+  Users,
 } from 'lucide-react';
 
 export default function LeftDockRail({
@@ -31,6 +32,7 @@ export default function LeftDockRail({
 
   const navItems = [
     { id: 'pipeline', label: 'Pipeline', icon: LayoutGrid, badge: activeCount },
+    { id: 'customers', label: 'Customers', icon: Users, badge: 0 },
     { id: 'inbox', label: 'Inbox', icon: Mail, badge: unreadEmailCount },
     { id: 'schedule', label: 'Schedule', icon: Calendar, badge: 0 },
     { id: 'analytics', label: 'Reports', icon: BarChart3, badge: 0 },

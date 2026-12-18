@@ -5,6 +5,7 @@ import {
   INITIAL_PROPERTIES,
   INITIAL_SERVICE_TEMPLATES,
   INITIAL_EMAILS,
+  INITIAL_PRICEBOOK,
 } from '../data/seedData';
 
 const STORAGE_KEY = 'jobforge_suite_v5_3';
@@ -48,6 +49,7 @@ export function loadDatabase() {
         ...parsed,
         branding: { ...INITIAL_BRANDING, ...(parsed.branding || {}) },
         emails: parsed.emails || INITIAL_EMAILS,
+        pricebook: parsed.pricebook || INITIAL_PRICEBOOK,
       };
     }
   } catch (err) {
@@ -60,6 +62,7 @@ export function loadDatabase() {
     properties: INITIAL_PROPERTIES,
     jobs: INITIAL_JOBS,
     emails: INITIAL_EMAILS,
+    pricebook: INITIAL_PRICEBOOK,
   };
   saveDatabase(initial);
   return initial;
@@ -319,6 +322,56 @@ export function exportDatabaseJson(db) {
   const a = document.createElement('a');
   a.href = url;
   a.download = `jobforge-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+
+export function exportJobsToCsv(jobs, customers, properties) {
+  const headers = [
+    'Job ID',
+    'Customer',
+    'Phone',
+    'Address',
+    'Job Title',
+    'Stage',
+    'Crew',
+    'Next Action',
+    'Due Date',
+    'Contract Value',
+    'Paid',
+    'Balance Due',
+    'Est Profit',
+    'Real Profit',
+  ];
+  const rows = jobs.map((j) => {
+    const c = customers.find((x) => x.id === j.customerId);
+    const p = properties.find((x) => x.id === j.propertyId);
+    const fin = calculateJobFinancials(j);
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    return [
+      esc(j.id),
+      esc(c?.name),
+      esc(c?.phone),
+      esc(p?.address),
+      esc(j.title),
+      esc(j.stage),
+      esc(j.assignedCrew),
+      esc(j.nextAction),
+      esc(j.nextActionDue),
+      fin.contractTotal,
+      fin.totalPaid,
+      fin.balanceDue,
+      fin.netProfit,
+      fin.hasActualExpenses ? fin.realNetProfit : fin.netProfit,
+    ].join(',');
+  });
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `jobforge-jobs-${new Date().toISOString().split('T')[0]}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
