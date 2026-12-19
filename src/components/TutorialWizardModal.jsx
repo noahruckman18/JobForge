@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useEffect, useState } from 'react';
 import { X, ArrowRight, ArrowLeft, FastForward, Sparkles } from 'lucide-react';
 
@@ -401,6 +412,13 @@ export default function TutorialWizardModal({
             >
               <FastForward className="w-3 h-3" />
               <span>Skip Section</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleFinish}
+              className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white"
+            >
+              Skip Tour
             </button>
           </div>
 

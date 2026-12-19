@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useState } from 'react';
 import {
   ArrowLeft,
@@ -767,7 +778,7 @@ export default function SettingsPageView({
                   <div>
                     <p className="text-xs font-extrabold text-white">Rerun Walkthrough</p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Replay the 6-step setup tour
+                      Replay the full interactive spotlight tour
                     </p>
                   </div>
                 </button>

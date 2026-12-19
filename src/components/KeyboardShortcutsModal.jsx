@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React from 'react';
 import { X, Keyboard } from 'lucide-react';
 
@@ -9,6 +20,7 @@ const SHORTCUT_GROUPS = [
       { keys: ['/'], macKeys: ['/'], desc: 'Focus the top search bar immediately' },
       { keys: ['N'], macKeys: ['N'], desc: 'Open Quick Lead Capture (<60s)' },
       { keys: ['Ctrl', 'Shift', '?'], macKeys: ['⌘', 'Shift', '?'], desc: 'Open this Keyboard Shortcuts guide' },
+      { keys: ['Ctrl', 'Shift', 'T'], macKeys: ['⌘', 'Shift', 'T'], desc: 'Start the interactive spotlight walkthrough tour' },
       { keys: ['Esc'], macKeys: ['Esc'], desc: 'Close any open modal, palette, or the Context Inspector' },
     ],
   },

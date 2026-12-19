@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React from 'react';
 import {
   BarChart3,
@@ -57,6 +68,21 @@ export default function AnalyticsDashboardView({
   const maxSourceVal = Math.max(1, ...sourceStats.map((s) => s[1].value));
 
   // Feature 6: Stale Lead & Estimate Follow-Up Nudges
+  // Receivables / Aging Breakdown (Awaiting Payment)
+  const unpaidJobs = jobs.filter(
+    (j) => !j.holdStatus && j.stage === 'Work Complete / Awaiting Payment'
+  );
+  const ageBuckets = { b0_15: 0, b16_30: 0, b30p: 0 };
+  const nowMs = Date.now();
+  unpaidJobs.forEach((j) => {
+    const due = j.nextActionDue ? new Date(j.nextActionDue).getTime() : nowMs;
+    const days = Math.max(0, Math.floor((nowMs - due) / 86400000));
+    const bal = calculateJobFinancials(j).balanceDue;
+    if (days <= 15) ageBuckets.b0_15 += bal;
+    else if (days <= 30) ageBuckets.b16_30 += bal;
+    else ageBuckets.b30p += bal;
+  });
+
   const todayStr = new Date().toISOString().split('T')[0];
   const staleFollowUps = openJobs.filter(
     (j) =>
@@ -127,6 +153,27 @@ export default function AnalyticsDashboardView({
           <p className="text-[11px] text-slate-400 mt-0.5">
             {closedJobs.length} won / {lostJobs.length} lost
           </p>
+        </div>
+      </div>
+
+      {/* Receivables Aging Breakdown */}
+      <div className="rounded-2xl bg-theme-surface border border-white/10 p-5 space-y-3">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+          Receivables / Unpaid Balance Aging ({unpaidJobs.length} Job{unpaidJobs.length !== 1 ? 's' : ''})
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-theme-card border border-emerald-500/25">
+            <span className="text-[10px] font-bold uppercase text-emerald-400">0–15 Days</span>
+            <p className="text-lg font-black text-white mt-0.5">${ageBuckets.b0_15.toLocaleString()}</p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-theme-card border border-amber-500/25">
+            <span className="text-[10px] font-bold uppercase text-amber-300">16–30 Days</span>
+            <p className="text-lg font-black text-white mt-0.5">${ageBuckets.b16_30.toLocaleString()}</p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-theme-card border border-rose-500/30">
+            <span className="text-[10px] font-bold uppercase text-rose-400">30+ Days Overdue</span>
+            <p className="text-lg font-black text-rose-300 mt-0.5">${ageBuckets.b30p.toLocaleString()}</p>
+          </div>
         </div>
       </div>
 

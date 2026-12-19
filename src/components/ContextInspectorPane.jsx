@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useState } from 'react';
 import {
   X,
@@ -731,6 +742,45 @@ export default function ContextInspectorPane({
                     placeholder="Adjuster Phone..."
                     className="w-full px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
                   />
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <input
+                      type="number"
+                      value={job.insuranceRcv || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceRcv: e.target.value })}
+                      placeholder="RCV ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={job.insuranceAcv || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceAcv: e.target.value })}
+                      placeholder="ACV ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={job.insuranceDeductible || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceDeductible: e.target.value })}
+                      placeholder="Deductible ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={job.insuranceDepreciation || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceDepreciation: e.target.value })}
+                      placeholder="Recov. Depr. ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                  </div>
+                  <select
+                    value={job.supplementStatus || 'Pending'}
+                    onChange={(e) => onUpdateJob(job.id, { supplementStatus: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs font-bold text-purple-300"
+                  >
+                    <option value="Pending">Supplement: Pending</option>
+                    <option value="Submitted">Supplement: Submitted</option>
+                    <option value="Approved">Supplement: Approved</option>
+                  </select>
                 </div>
               )}
             </div>

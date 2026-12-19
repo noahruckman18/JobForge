@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useEffect, useMemo, useState } from 'react';
 import HeaderBar from './components/HeaderBar';
 import LeftDockRail from './components/LeftDockRail';
@@ -18,6 +29,8 @@ import AnalyticsDashboardView from './components/AnalyticsDashboardView';
 import CommandPaletteModal from './components/CommandPaletteModal';
 import CustomerDirectoryView from './components/CustomerDirectoryView';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
+import PageHelpModal from './components/PageHelpModal';
+import ErrorBoundary from './components/ErrorBoundary';
 import {
   loadDatabase,
   saveDatabase,
@@ -49,6 +62,7 @@ export default function App() {
   const [tourEstimatorTab, setTourEstimatorTab] = useState(null);
   const [tourSettingsTab, setTourSettingsTab] = useState(null);
   const [tourStepIndex, setTourStepIndex] = useState(0);
+  const [isPageHelpOpen, setIsPageHelpOpen] = useState(false);
   const [gmailAccessToken, setGmailAccessToken] = useState('');
   const [toast, setToast] = useState(null);
   const [undoToast, setUndoToast] = useState(null);
@@ -169,9 +183,16 @@ export default function App() {
         setIsShortcutsOpen((v) => !v);
         return;
       }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setTourStepIndex(0);
+        setIsTutorialOpen(true);
+        return;
+      }
       if (e.key === 'Escape') {
         setIsCmdOpen(false);
         setIsShortcutsOpen(false);
+        setIsPageHelpOpen(false);
         setIsQuickLeadOpen(false);
         setIsInspectorOpen(false);
         return;
@@ -591,6 +612,7 @@ export default function App() {
   const estimatorJob = db.jobs.find((j) => j.id === estimatorJobId);
 
   return (
+    <ErrorBoundary>
     <div className="min-h-screen flex flex-col bg-theme-bg text-slate-100">
       <HeaderBar
         branding={db.branding}
@@ -611,6 +633,7 @@ export default function App() {
         }}
         isOnline={isOnline}
         activities={activities}
+        onOpenPageHelp={() => setIsPageHelpOpen(true)}
       />
 
       <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -767,6 +790,15 @@ export default function App() {
         }}
         onApplyStepAction={handleApplyTourAction}
       />
+      <PageHelpModal
+        isOpen={isPageHelpOpen}
+        onClose={() => setIsPageHelpOpen(false)}
+        pageKey={activePage === 'workspace' ? boardView : activePage}
+        onStartFullTour={() => {
+          setTourStepIndex(0);
+          setIsTutorialOpen(true);
+        }}
+      />
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
@@ -814,5 +846,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </ErrorBoundary>
   );
 }

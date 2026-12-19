@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useState } from 'react';
 import {
   Search,
@@ -11,6 +22,7 @@ import {
   Clock,
   AlertTriangle,
   Bell,
+  HelpCircle,
 } from 'lucide-react';
 
 export default function HeaderBar({
@@ -25,6 +37,7 @@ export default function HeaderBar({
   onResetDemo,
   isOnline,
   activities = [],
+  onOpenPageHelp,
 }) {
   const [showNotifs, setShowNotifs] = useState(false);
   const todayStr = new Date().toISOString().split('T')[0];
@@ -178,6 +191,17 @@ export default function HeaderBar({
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Quick Lead</span>
           </button>
+
+          {onOpenPageHelp && (
+            <button
+              type="button"
+              onClick={onOpenPageHelp}
+              title="What is this page? (?)"
+              className="p-2 rounded-xl bg-theme-card hover:brightness-125 border border-[#00D2FF]/35 text-[#00D2FF] transition"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           <div className="relative">
             <button

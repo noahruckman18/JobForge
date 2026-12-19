@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useState } from 'react';
 import {
   MapPin,
@@ -19,6 +30,7 @@ export default function CrewFieldView({
   onExitCrewMode,
 }) {
   const [selectedCrew, setSelectedCrew] = useState(CREW_OPTIONS[1]);
+  const [lang, setLang] = useState('en');
   const assignedJobs = jobs.filter(
     (j) =>
       !j.holdStatus &&
@@ -63,6 +75,13 @@ export default function CrewFieldView({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLang((l) => (l === 'en' ? 'es' : 'en'))}
+              className="px-2.5 py-1.5 rounded-xl bg-theme-card border border-white/15 text-xs font-extrabold text-[#00D2FF]"
+            >
+              {lang === 'en' ? 'ES' : 'EN'}
+            </button>
             <select
               value={selectedCrew}
               onChange={(e) => setSelectedCrew(e.target.value)}
@@ -81,7 +100,7 @@ export default function CrewFieldView({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Owner View</span>
+              <span>{lang === 'es' ? 'Vista Dueño' : 'Owner View'}</span>
             </button>
           </div>
         </div>
@@ -121,7 +140,7 @@ export default function CrewFieldView({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold"
                   >
                     <MapPin className="w-3.5 h-3.5" />
-                    <span>Navigate</span>
+                    <span>{lang === 'es' ? 'Navegar' : 'Navigate'}</span>
                   </a>
                 </div>
 
@@ -135,7 +154,7 @@ export default function CrewFieldView({
                 <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2.5">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-                      Pre-Start Safety Checklist (OSHA-Friendly)
+                      {lang === 'es' ? 'Lista de Seguridad Pre-Inicio (OSHA)' : 'Pre-Start Safety Checklist (OSHA-Friendly)'}
                     </span>
                     {job.safetySignedAt && (
                       <span className="text-[10px] font-bold text-emerald-300">
@@ -183,7 +202,7 @@ export default function CrewFieldView({
                     }
                     className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold"
                   >
-                    Sign Off Safety Check
+                    {lang === 'es' ? 'Firmar Seguridad' : 'Sign Off Safety Check'}
                   </button>
                 </div>
 
