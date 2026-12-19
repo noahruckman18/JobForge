@@ -48,6 +48,7 @@ export default function App() {
   const [portalJobId, setPortalJobId] = useState(null);
   const [tourEstimatorTab, setTourEstimatorTab] = useState(null);
   const [tourSettingsTab, setTourSettingsTab] = useState(null);
+  const [tourStepIndex, setTourStepIndex] = useState(0);
   const [gmailAccessToken, setGmailAccessToken] = useState('');
   const [toast, setToast] = useState(null);
   const [undoToast, setUndoToast] = useState(null);
@@ -501,6 +502,8 @@ export default function App() {
       />
       <TutorialWizardModal
         isOpen={isTutorialOpen}
+        stepIndex={tourStepIndex}
+        setStepIndex={setTourStepIndex}
         onClose={() => {
           markTutorialCompleted(true);
           setIsTutorialOpen(false);
@@ -549,6 +552,8 @@ export default function App() {
       />
       <TutorialWizardModal
         isOpen={isTutorialOpen}
+        stepIndex={tourStepIndex}
+        setStepIndex={setTourStepIndex}
         onClose={() => {
           markTutorialCompleted(true);
           setIsTutorialOpen(false);
@@ -570,6 +575,8 @@ export default function App() {
       />
       <TutorialWizardModal
         isOpen={isTutorialOpen}
+        stepIndex={tourStepIndex}
+        setStepIndex={setTourStepIndex}
         onClose={() => {
           markTutorialCompleted(true);
           setIsTutorialOpen(false);
@@ -752,6 +759,8 @@ export default function App() {
 
       <TutorialWizardModal
         isOpen={isTutorialOpen}
+        stepIndex={tourStepIndex}
+        setStepIndex={setTourStepIndex}
         onClose={() => {
           markTutorialCompleted(true);
           setIsTutorialOpen(false);
@@ -807,3 +816,44 @@ export default function App() {
     </div>
   );
 }
+src/components/TutorialWizardModal.jsx: 
+
+
+TutorialWizardModal
+import React, { useEffect, useState } from 'react';
+import { X, ArrowRight, ArrowLeft, FastForward, Sparkles } from 'lucide-react';
+
+export const TOUR_MODULES = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'inspector', label: 'Inspector' },
+  { id: 'estimator', label: 'Estimator' },
+  { id: 'workspace', label: 'Views' },
+  { id: 'settings', label: 'Settings' },
+  { id: 'shortcuts', label: 'Shortcuts' },
+];
+
+export const TOUR_STEPS = [
+  // Module: Overview
+  {
+    module: 'overview',
+    target: 'header-bar',
+    mobileTarget: 'header-bar',
+    title: 'Welcome to JobForge — Live Interactive Tour',
+    body: 'This spotlight walkthrough highlights each section and automatically opens the live views as you click Next. Click "Skip Section" anytime if you already know a module.',
+    action: { page: 'workspace', boardView: 'pipeline', inspector: false, estimator: false },
+  },
+  {
+    module: 'overview',
+    target: 'focus-pills',
+    mobileTarget: 'header-bar',
+    title: 'Top Bar Focus Pills',
+    body: 'Click New Leads, Visits Today, Due Today, or Overdue to filter your board immediately. Click the active pill again to clear the filter.',
+    action: { page: 'workspace', boardView: 'pipeline', inspector: false, estimator: false },
+  },
+  {
+    module: 'overview',
+    target: 'quick-lead-btn',
+    mobileTarget: 'header-bar',
+    title: 'Quick Lead Capture & Activity Bell',
+    body: 'Capture a phone or field inquiry in under 60 seconds with + Quick Lead. The Bell icon next to it logs recent updates and stage changes.',
