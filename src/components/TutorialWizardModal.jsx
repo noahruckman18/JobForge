@@ -80,8 +80,8 @@ export const TOUR_STEPS = [
     module: 'inspector',
     target: 'context-inspector',
     mobileTarget: 'context-inspector',
-    title: 'Live Context Inspector',
-    body: 'Clicking any job card opens this pane with 4 tabs (Aerial, Emails, Photos, Notes), one-tap SMS updates, Custom Fields (Permit #, HOA, Gate Code), and a Daily Field Log.',
+    title: 'Live Context Inspector & Insurance Tracker',
+    body: 'Clicking any job card opens 4 tabs (Aerial, Emails, Photos, Notes) with one-tap SMS updates, Custom Fields (Permit #, HOA, Gate Code), Daily Field Log, and Insurance RCV/ACV/Deductible/Depreciation & Supplement tracking.',
     action: { page: 'workspace', boardView: 'pipeline', inspector: true, estimator: false },
   },
   {
@@ -122,8 +122,8 @@ export const TOUR_STEPS = [
     module: 'estimator',
     target: 'estimator-tabs',
     mobileTarget: 'estimator-modal',
-    title: 'Estimator 4/5: Material Purchase Order',
-    body: 'Auto-calculates Order Qty (Base Qty + Waste %) and lets you copy a clean Material PO ready to send to ABC Supply or Beacon.',
+    title: 'Estimator 4/5: Material PO & Supplier Tracking (Phase 2A)',
+    body: 'Auto-calculates Order Qty (Base Qty + Waste %) and tracks supplier POs, confirmations, delivery dates, receipts, and returns for Home Depot, Menards, Reese, ABC Supply, or local suppliers.',
     action: { page: 'workspace', boardView: 'pipeline', inspector: true, estimator: true, estimatorTab: 'po' },
   },
   {
@@ -164,9 +164,25 @@ export const TOUR_STEPS = [
     module: 'workspace',
     target: 'nav-analytics',
     mobileTarget: 'mobile-nav-analytics',
-    title: 'Reports & Follow-Up Nudges',
-    body: 'Track Open Pipeline Value, Closed Revenue, Real Net Profit, Win Rate, Lead Source ROI, and stale-lead SMS follow-up nudges.',
+    title: 'Reports, Aging & Follow-Up Nudges',
+    body: 'Track Open Pipeline Value, Closed Revenue, Real Net Profit, Win Rate, Receivables Aging (0–15, 16–30, 30+ days overdue), Lead Source ROI, and stale-lead SMS nudges.',
     action: { page: 'workspace', boardView: 'analytics', inspector: false, estimator: false },
+  },
+  {
+    module: 'workspace',
+    target: 'nav-subcontractors',
+    mobileTarget: 'mobile-bottom-nav',
+    title: 'Subcontractors & Compliance (Phase 2B)',
+    body: 'Manage crews with agreed rates, W-9 checkboxes, GL & Workers’ Comp expiration alerts, Paid vs. Owed balances, and one-tap SMS Work Orders & Weather-Delay notices.',
+    action: { page: 'workspace', boardView: 'subcontractors', inspector: false, estimator: false },
+  },
+  {
+    module: 'workspace',
+    target: 'nav-automations',
+    mobileTarget: 'mobile-bottom-nav',
+    title: 'Web Lead Sync, Reminders & CSV Import (Phase 2C)',
+    body: 'Copy the Website Form Auto-Import Webhook URL, bulk-import historical jobs from CSV spreadsheets, and send Unsigned Quote or Upcoming Visit SMS reminders.',
+    action: { page: 'workspace', boardView: 'automations', inspector: false, estimator: false },
   },
 
   // Module: Settings (Actually opens full-page Settings & cycles through all 5 tabs!)
@@ -217,7 +233,7 @@ export const TOUR_STEPS = [
     target: null,
     mobileTarget: null,
     title: 'Keyboard Shortcuts (Press Ctrl+Shift+?)',
-    body: 'Move faster without the mouse: Ctrl+K (Command Palette) • Ctrl+Z (Undo, 3s bottom-left toast) • Ctrl+Y (Redo) • N (Quick Lead) • / (Search) • Esc (Close panels) • Ctrl+Shift+? (Open Shortcuts Sheet).',
+    body: 'Browser-safe shortcuts: Alt+T (Start Tour) • Ctrl+K (Command Palette) • Ctrl+Z / Ctrl+Y (Undo/Redo) • N (Quick Lead) • / (Search) • ? Button (Page Guide) • Esc (Close panels) • Ctrl+Shift+? (Shortcuts Sheet).',
     action: { page: 'workspace', boardView: 'pipeline', inspector: false, estimator: false },
   },
 ];

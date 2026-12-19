@@ -166,7 +166,7 @@ export default function PageHelpModal({ isOpen, onClose, pageKey, onStartFullTou
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#00D2FF]"
           >
             <PlayCircle className="w-3.5 h-3.5" />
-            <span>Start Full Tour (Ctrl+Shift+T)</span>
+            <span>Start Full Tour (Alt+T)</span>
           </button>
           <button
             type="button"

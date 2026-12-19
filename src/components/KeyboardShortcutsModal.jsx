@@ -20,7 +20,7 @@ const SHORTCUT_GROUPS = [
       { keys: ['/'], macKeys: ['/'], desc: 'Focus the top search bar immediately' },
       { keys: ['N'], macKeys: ['N'], desc: 'Open Quick Lead Capture (<60s)' },
       { keys: ['Ctrl', 'Shift', '?'], macKeys: ['⌘', 'Shift', '?'], desc: 'Open this Keyboard Shortcuts guide' },
-      { keys: ['Ctrl', 'Shift', 'T'], macKeys: ['⌘', 'Shift', 'T'], desc: 'Start the interactive spotlight walkthrough tour' },
+      { keys: ['Alt', 'T'], macKeys: ['⌥', 'T'], desc: 'Start the interactive spotlight walkthrough tour (safe, won’t reopen tabs)' },
       { keys: ['Esc'], macKeys: ['Esc'], desc: 'Close any open modal, palette, or the Context Inspector' },
     ],
   },

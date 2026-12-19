@@ -185,7 +185,7 @@ export default function App() {
         setIsShortcutsOpen((v) => !v);
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 't') {
         e.preventDefault();
         setTourStepIndex(0);
         setIsTutorialOpen(true);
