@@ -31,6 +31,8 @@ import CustomerDirectoryView from './components/CustomerDirectoryView';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 import PageHelpModal from './components/PageHelpModal';
 import ErrorBoundary from './components/ErrorBoundary';
+import SubcontractorComplianceView from './components/SubcontractorComplianceView';
+import LeadAutomationCsvView from './components/LeadAutomationCsvView';
 import {
   loadDatabase,
   saveDatabase,
@@ -676,6 +678,43 @@ export default function App() {
             onSelectJob={(id) => setSelectedJobId(id)}
             setBoardView={setBoardView}
             setIsInspectorOpen={setIsInspectorOpen}
+          />
+        ) : boardView === 'subcontractors' ? (
+          <SubcontractorComplianceView
+            subcontractors={db.subcontractors || []}
+            setSubcontractors={(nextSubs) => setDb((prev) => ({ ...prev, subcontractors: nextSubs }))}
+            jobs={db.jobs}
+            branding={db.branding}
+          />
+        ) : boardView === 'automations' ? (
+          <LeadAutomationCsvView
+            jobs={db.jobs}
+            customers={db.customers}
+            branding={db.branding}
+            onImportCsvRows={(rows) => {
+              setDb((prev) => {
+                const newCustomers = [...prev.customers];
+                const newProperties = [...prev.properties];
+                const newJobs = [...prev.jobs];
+                rows.forEach((r, idx) => {
+                  const cid = `cust-imp-${Date.now()}-${idx}`;
+                  const pid = `prop-imp-${Date.now()}-${idx}`;
+                  const jid = `job-imp-${Date.now()}-${idx}`;
+                  newCustomers.push({ id: cid, name: r.name, customerType: 'Homeowner', phone: r.phone, email: '', leadSource: 'CSV Import', notes: '' });
+                  newProperties.push({ id: pid, customerId: cid, address: r.address, nickname: 'Imported Property', aerialImageUrl: '', roofSquares: 'TBD', roofPitch: 'TBD' });
+                  newJobs.unshift({
+                    id: jid, customerId: cid, propertyId: pid, title: r.title, serviceTemplateId: r.defaultTemplateId,
+                    stage: r.stage || 'New Lead', holdStatus: '', nextAction: 'Review imported job', nextActionDue: r.due, scheduledDate: r.due,
+                    assignedCrew: 'Unassigned', depositChecked: false, materialsChecked: false, isInsurance: false, insuranceClaimNum: '',
+                    adjusterName: '', adjusterPhone: '', adjusterEmail: '', measurements: '', notes: [], photos: [],
+                    estimate: { unitPricingMode: 'flat', items: r.value > 0 ? [{ id: `ei-${jid}`, description: r.title, unit: 'flat', quantity: 1, wastePct: 0, materialCost: 0, subLaborCost: 0, sellingPrice: r.value }] : [], overheadPct: 10, hasUpgradeOption: false, depositPct: 40, signed: false, changeOrders: [] },
+                    actualExpenses: [], payments: [], neatbooksSyncStatus: 'pending',
+                  });
+                });
+                return { ...prev, customers: newCustomers, properties: newProperties, jobs: newJobs };
+              });
+              showToast(`Imported ${rows.length} job(s) from CSV`, 'success');
+            }}
           />
         ) : boardView === 'analytics' ? (
           <AnalyticsDashboardView

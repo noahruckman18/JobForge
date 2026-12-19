@@ -17,6 +17,7 @@ import {
   INITIAL_SERVICE_TEMPLATES,
   INITIAL_EMAILS,
   INITIAL_PRICEBOOK,
+  INITIAL_SUBCONTRACTORS,
 } from '../data/seedData';
 
 const STORAGE_KEY = 'jobforge_suite_v5_3';
@@ -61,6 +62,7 @@ export function loadDatabase() {
         branding: { ...INITIAL_BRANDING, ...(parsed.branding || {}) },
         emails: parsed.emails || INITIAL_EMAILS,
         pricebook: parsed.pricebook || INITIAL_PRICEBOOK,
+        subcontractors: parsed.subcontractors || INITIAL_SUBCONTRACTORS,
       };
     }
   } catch (err) {
@@ -74,6 +76,7 @@ export function loadDatabase() {
     jobs: INITIAL_JOBS,
     emails: INITIAL_EMAILS,
     pricebook: INITIAL_PRICEBOOK,
+    subcontractors: INITIAL_SUBCONTRACTORS,
   };
   saveDatabase(initial);
   return initial;
@@ -385,4 +388,57 @@ export function exportJobsToCsv(jobs, customers, properties) {
   a.download = `jobforge-jobs-${new Date().toISOString().split('T')[0]}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+
+export function parseJobsCsv(csvText, defaultTemplateId = 'tpl-full-roof') {
+  const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const parseRow = (line) => {
+    const out = [];
+    let cur = '';
+    let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') {
+        inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = parseRow(lines[0]).map((h) => h.toLowerCase());
+  const getCol = (row, keys) => {
+    const idx = headers.findIndex((h) => keys.some((k) => h.includes(k)));
+    return idx >= 0 ? row[idx] || '' : '';
+  };
+  const today = new Date().toISOString().split('T')[0];
+  return lines.slice(1).map((line, i) => {
+    const row = parseRow(line);
+    const name = getCol(row, ['customer', 'name']) || `Imported Customer ${i + 1}`;
+    const phone = getCol(row, ['phone', 'tel']);
+    const address = getCol(row, ['address', 'street', 'property']) || 'Address TBD';
+    const title = getCol(row, ['title', 'job', 'service', 'project']) || 'Imported Exterior Job';
+    const stage = getCol(row, ['stage', 'status']) || 'New Lead';
+    const value = Number(String(getCol(row, ['value', 'amount', 'price', 'total'])).replace(/[^0-9.]/g, '')) || 0;
+    const due = getCol(row, ['due', 'date']) || today;
+    return {
+      name,
+      phone,
+      address,
+      title,
+      stage,
+      value,
+      due,
+      defaultTemplateId,
+    };
+  });
 }

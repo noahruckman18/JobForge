@@ -830,11 +830,10 @@ export default function EstimatorModal({
                 <div>
                   <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
                     <Package className="w-4 h-4 text-theme-accent" />
-                    Supplier Material Purchase Order (Costs Hidden from Homeowner)
+                    Phase 2A — Supplier Material Lists &amp; PO Tracking
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Ready to copy/send directly to ABC Supply, Beacon, or SRS Distribution for{' '}
-                    {property?.address}
+                    Convert approved estimates into POs for Home Depot, Menards, Reese, or local suppliers &amp; track quotes, deliveries, receipts, and returns.
                   </p>
                 </div>
                 <button
@@ -906,6 +905,97 @@ export default function EstimatorModal({
                     )}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Phase 2A: Supplier Order Tracking, Quotes, Receipts & Returns */}
+              <div className="p-4 rounded-2xl bg-theme-card border border-white/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+                    Tracked Purchase Orders, Deliveries &amp; Returns ({(job.supplierOrders || []).length})
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [
+                        {
+                          id: `po-${Date.now()}`,
+                          supplier: 'Home Depot',
+                          poNumber: `PO-${Math.floor(1000 + Math.random() * 9000)}`,
+                          status: 'Quote Attached',
+                          deliveryDate: job.scheduledDate || new Date().toISOString().split('T')[0],
+                          amount: 0,
+                          notes: '',
+                        },
+                        ...(job.supplierOrders || []),
+                      ];
+                      onUpdateJob(job.id, { supplierOrders: next });
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-theme-accent text-theme-accentText text-[11px] font-extrabold"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Supplier PO</span>
+                  </button>
+                </div>
+
+                {(job.supplierOrders || []).length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No supplier POs tracked yet. Click &ldquo;Add Supplier PO&rdquo; to attach quotes, confirmations, delivery dates, receipts, or returns.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {(job.supplierOrders || []).map((ord) => (
+                      <div key={ord.id} className="p-3 rounded-xl bg-theme-surface border border-white/10 grid grid-cols-1 sm:grid-cols-6 gap-2 items-center text-xs">
+                        <select
+                          value={ord.supplier}
+                          onChange={(e) => onUpdateJob(job.id, { supplierOrders: job.supplierOrders.map((o) => o.id === ord.id ? { ...o, supplier: e.target.value } : o) })}
+                          className="px-2 py-1.5 rounded-lg bg-theme-card border border-white/10 text-white font-bold"
+                        >
+                          {['Home Depot', 'Menards', 'Reese Wholesale', 'ABC Supply Co.', 'Beacon Building Products', 'SRS Distribution', 'Local Supplier'].map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          value={ord.poNumber}
+                          onChange={(e) => onUpdateJob(job.id, { supplierOrders: job.supplierOrders.map((o) => o.id === ord.id ? { ...o, poNumber: e.target.value } : o) })}
+                          placeholder="PO / Conf #"
+                          className="px-2 py-1.5 rounded-lg bg-theme-card border border-white/10 text-white font-mono"
+                        />
+                        <select
+                          value={ord.status}
+                          onChange={(e) => onUpdateJob(job.id, { supplierOrders: job.supplierOrders.map((o) => o.id === ord.id ? { ...o, status: e.target.value } : o) })}
+                          className="px-2 py-1.5 rounded-lg bg-theme-card border border-white/10 text-theme-accent font-bold"
+                        >
+                          <option value="Quote Attached">Quote Attached</option>
+                          <option value="Ordered / Confirmed">Ordered / Confirmed</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Receipt Logged">Receipt Logged</option>
+                          <option value="Returned / Credit">Returned / Credit</option>
+                        </select>
+                        <input
+                          type="date"
+                          value={ord.deliveryDate}
+                          onChange={(e) => onUpdateJob(job.id, { supplierOrders: job.supplierOrders.map((o) => o.id === ord.id ? { ...o, deliveryDate: e.target.value } : o) })}
+                          className="px-2 py-1.5 rounded-lg bg-theme-card border border-white/10 text-white"
+                        />
+                        <input
+                          type="number"
+                          value={ord.amount}
+                          onChange={(e) => onUpdateJob(job.id, { supplierOrders: job.supplierOrders.map((o) => o.id === ord.id ? { ...o, amount: Number(e.target.value) } : o) })}
+                          placeholder="Amount ($)"
+                          className="px-2 py-1.5 rounded-lg bg-theme-card border border-white/10 text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => onUpdateJob(job.id, { supplierOrders: job.supplierOrders.filter((o) => o.id !== ord.id) })}
+                          className="p-1.5 text-slate-400 hover:text-rose-400 justify-self-end"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -1,14 +1,8 @@
-# JobForge CRM — `dev-full-suite` Branch (v6.1)
+# JobForge CRM — `dev-full-suite` Branch (v7.0 — Full Phase 1 + Phase 2A, 2B & 2C)
 
 Copyright (c) 2026 **NTB Development / NTB Enterprise LLC**. All Rights Reserved.
-Unauthorized copying, redistribution, resale, or modification of this source code is strictly prohibited without prior written permission.
 
-## What's New in v6.1
-- **Page-Specific `?` Help Guide (`PageHelpModal.jsx`):** Click the `?` button in the top header on any page for a focused explanation of that screen and its controls.
-- **`Ctrl+Shift+T` Walkthrough Shortcut:** Start the full live spotlight walkthrough anytime from anywhere in the app (also listed in `Ctrl+Shift+?`).
-- **Walkthrough Fixes:** Lifted `tourStepIndex` into `App.jsx` so Step 18 transitions smoothly into Settings without resetting, and added a **Skip Tour** button alongside **Skip Section**.
-- **ErrorBoundary & IndexedDB Media Store (`ErrorBoundary.jsx`, `src/utils/mediaStore.js`):** Recovery screen for unexpected render errors and an IndexedDB helper for large photos/sketches/signatures.
-- **Insurance Supplement & Depreciation Tracker (`ContextInspectorPane.jsx`):** Structured fields for RCV, ACV, Deductible, Recoverable Depreciation, and Supplement Status.
-- **Receivables Aging Breakdown (`AnalyticsDashboardView.jsx`):** Unpaid `Work Complete / Awaiting Payment` balances grouped into **0–15**, **16–30**, and **30+ days overdue**.
-- **English / Spanish Toggle (`CrewFieldView.jsx`):** One-click EN/ES toggle for field crew labels and safety checklists.
-- **NTB Development / NTB Enterprise LLC Watermark:** Proprietary copyright header added across all source files and `index.html`.
+## What's New in v7.0
+- **Phase 2A — Supplier Material Lists & PO Tracking (`EstimatorModal.jsx` Tab 4):** Full PO tracker for Home Depot, Menards, Reese Wholesale, ABC Supply, Beacon, and local suppliers with PO/Confirmation #, status (*Quote Attached, Ordered / Confirmed, Delivered, Receipt Logged, Returned / Credit*), delivery date, and amount.
+- **Phase 2B — Subcontractor Crew Compliance & Payouts (`SubcontractorComplianceView.jsx`):** New **Subs** sidebar tab tracking agreed rates, W-9 status, GL & Workers' Comp expiration alerts, payouts/balances owed, and one-tap **SMS Work Orders** and **Weather Delay** notices.
+- **Phase 2C — Automations, Web Lead Sync & CSV Importer (`LeadAutomationCsvView.jsx`):** New **Import** sidebar tab with a Website Form Auto-Import Webhook URL, **Historical Jobs CSV Spreadsheet Importer** (`parseJobsCsv`), and automated **Unsigned Quote** & **Upcoming Visit** SMS reminder queues.

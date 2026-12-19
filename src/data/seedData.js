@@ -716,3 +716,54 @@ export const SAFETY_CHECKLIST_ITEMS = [
   { id: 'powerlines', label: 'Overhead Power Lines & Obstacles Cleared' },
   { id: 'magnet', label: 'Final Nail Magnet Sweep Scheduled' },
 ];
+
+
+export const SUPPLIER_OPTIONS = [
+  'Home Depot',
+  'Menards',
+  'Reese Wholesale',
+  'ABC Supply Co.',
+  'Beacon Building Products',
+  'SRS Distribution',
+  'Local Supplier',
+];
+
+export const INITIAL_SUBCONTRACTORS = [
+  {
+    id: 'sub-1',
+    name: 'Crew A — Tear-Off & Shingles (R. Morales)',
+    trade: 'Roofing',
+    phone: '(555) 310-4421',
+    defaultRate: '$95 / square',
+    w9OnFile: true,
+    glExpiration: '2027-06-15',
+    wcExpiration: '2027-01-10', // Expiring soon (<30 days alert!)
+    payouts: [
+      { id: 'sp-1', jobTitle: 'Chimney Flashing Leak Repair', amount: 180, type: 'Base', status: 'Paid', date: '2024-09-14' },
+    ],
+  },
+  {
+    id: 'sub-2',
+    name: 'Crew B — Repairs & Flashing (J. Carter)',
+    trade: 'Repairs & Flashing',
+    phone: '(555) 422-8810',
+    defaultRate: '$85 / hr or Flat',
+    w9OnFile: true,
+    glExpiration: '2027-08-22',
+    wcExpiration: '2027-08-22',
+    payouts: [],
+  },
+  {
+    id: 'sub-3',
+    name: 'Crew C — Seamless Gutters & Siding (M. Ortiz)',
+    trade: 'Gutters & Siding',
+    phone: '(555) 619-3302',
+    defaultRate: '$3.00 / LF',
+    w9OnFile: false,
+    glExpiration: '2026-12-10', // Expired alert!
+    wcExpiration: '2027-05-01',
+    payouts: [
+      { id: 'sp-2', jobTitle: 'New Construction Duplex Siding', amount: 1500, type: 'Draw', status: 'Owed', date: '2026-12-18' },
+    ],
+  },
+];

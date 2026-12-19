@@ -23,6 +23,7 @@ import {
   HardHat,
   Settings,
   Users,
+  BellRing,
 } from 'lucide-react';
 
 export default function LeftDockRail({
@@ -47,6 +48,8 @@ export default function LeftDockRail({
     { id: 'inbox', label: 'Inbox', icon: Mail, badge: unreadEmailCount },
     { id: 'schedule', label: 'Schedule', icon: Calendar, badge: 0 },
     { id: 'analytics', label: 'Reports', icon: BarChart3, badge: 0 },
+    { id: 'subcontractors', label: 'Subs', icon: HardHat, badge: 0 },
+    { id: 'automations', label: 'Import', icon: BellRing, badge: 0 },
     { id: 'insurance', label: 'Insurance', icon: ShieldAlert, badge: insuranceCount },
     { id: 'closed', label: 'Closed', icon: CheckCircle2, badge: closedCount },
     { id: 'hold_lost', label: 'Hold', icon: PauseCircle, badge: holdLostCount },
