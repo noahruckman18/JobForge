@@ -540,6 +540,7 @@ export default function App() {
 
   if (activePage === 'admin_portal') {
     return (
+      <>
       <SuperAdminPortalView
         onBackToWorkspace={() => {
           setActivePage('workspace');
@@ -560,6 +561,7 @@ export default function App() {
 
   if (activePage === 'ntb_inquiry') {
     return (
+      <>
       <DeveloperLandingPage
         onBackToWorkspace={() => {
           setActivePage('workspace');
