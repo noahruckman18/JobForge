@@ -211,8 +211,16 @@ export const TOUR_STEPS = [
   },
 ];
 
-export default function TutorialWizardModal({ isOpen, onClose, onApplyStepAction }) {
-  const [stepIndex, setStepIndex] = useState(0);
+export default function TutorialWizardModal({
+  isOpen,
+  onClose,
+  onApplyStepAction,
+  stepIndex: controlledStepIndex,
+  setStepIndex: controlledSetStepIndex,
+}) {
+  const [internalStepIndex, setInternalStepIndex] = useState(0);
+  const stepIndex = controlledStepIndex !== undefined ? controlledStepIndex : internalStepIndex;
+  const setStepIndex = controlledSetStepIndex || setInternalStepIndex;
   const [rect, setRect] = useState(null);
 
   const step = TOUR_STEPS[stepIndex] || TOUR_STEPS[0];
