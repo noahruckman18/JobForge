@@ -46,6 +46,8 @@ export default function App() {
   const [isInspectorOpen, setIsInspectorOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1280);
   const [estimatorJobId, setEstimatorJobId] = useState(null);
   const [portalJobId, setPortalJobId] = useState(null);
+  const [tourEstimatorTab, setTourEstimatorTab] = useState(null);
+  const [tourSettingsTab, setTourSettingsTab] = useState(null);
   const [gmailAccessToken, setGmailAccessToken] = useState('');
   const [toast, setToast] = useState(null);
   const [undoToast, setUndoToast] = useState(null);
@@ -73,6 +75,29 @@ export default function App() {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  const handleApplyTourAction = (action) => {
+    if (!action) return;
+    if (action.page) setActivePage(action.page);
+    if (action.boardView) setBoardView(action.boardView);
+    if (typeof action.inspector === 'boolean') setIsInspectorOpen(action.inspector);
+    if (action.estimator) {
+      const targetJob = selectedJobId || db.jobs[0]?.id;
+      if (targetJob) {
+        setSelectedJobId(targetJob);
+        setEstimatorJobId(targetJob);
+      }
+      setTourEstimatorTab(action.estimatorTab || 'calculator');
+    } else if (action.estimator === false) {
+      setEstimatorJobId(null);
+      setTourEstimatorTab(null);
+    }
+    if (action.settingsTab) {
+      setTourSettingsTab(action.settingsTab);
+    } else {
+      setTourSettingsTab(null);
+    }
+  };
 
   const showToast = (message, tone = 'success') => {
     setToast({ message, tone });
@@ -449,6 +474,7 @@ export default function App() {
 
   if (activePage === 'settings') {
     return (
+      <>
       <SettingsPageView
         branding={db.branding}
         setBranding={(newBranding) => setDb((prev) => ({ ...prev, branding: newBranding }))}
@@ -467,11 +493,21 @@ export default function App() {
             setSelectedJobId(fresh.jobs[0]?.id || null);
           }
         }}
+        tourTab={tourSettingsTab}
         onBackToWorkspace={() => {
           setActivePage('workspace');
           window.scrollTo(0, 0);
         }}
       />
+      <TutorialWizardModal
+        isOpen={isTutorialOpen}
+        onClose={() => {
+          markTutorialCompleted(true);
+          setIsTutorialOpen(false);
+        }}
+        onApplyStepAction={handleApplyTourAction}
+      />
+      </>
     );
   }
 
@@ -510,6 +546,15 @@ export default function App() {
           window.scrollTo(0, 0);
         }}
       />
+      <TutorialWizardModal
+        isOpen={isTutorialOpen}
+        onClose={() => {
+          markTutorialCompleted(true);
+          setIsTutorialOpen(false);
+        }}
+        onApplyStepAction={handleApplyTourAction}
+      />
+      </>
     );
   }
 
@@ -521,6 +566,15 @@ export default function App() {
           window.scrollTo(0, 0);
         }}
       />
+      <TutorialWizardModal
+        isOpen={isTutorialOpen}
+        onClose={() => {
+          markTutorialCompleted(true);
+          setIsTutorialOpen(false);
+        }}
+        onApplyStepAction={handleApplyTourAction}
+      />
+      </>
     );
   }
 
@@ -674,6 +728,7 @@ export default function App() {
           property={db.properties.find((p) => p.id === estimatorJob.propertyId)}
           serviceTemplates={db.serviceTemplates}
           branding={db.branding}
+          tourTab={tourEstimatorTab}
           onClose={() => setEstimatorJobId(null)}
           onUpdateJob={handleUpdateJob}
         />
@@ -699,7 +754,7 @@ export default function App() {
           markTutorialCompleted(true);
           setIsTutorialOpen(false);
         }}
-        onOpenBrandStudio={() => { setActivePage('settings'); window.scrollTo(0, 0); }}
+        onApplyStepAction={handleApplyTourAction}
       />
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}

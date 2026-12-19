@@ -44,7 +44,7 @@ export default function LeftDockRail({
   return (
     <>
       {/* Desktop Left Dock Rail */}
-      <aside className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-3 gap-1.5 select-none">
+      <aside data-tour="left-rail" className="hidden md:flex flex-col items-center w-[88px] shrink-0 bg-theme-surface border-r border-white/10 py-3 gap-1.5 select-none">
         <button
           onClick={onOpenQuickLead}
           title="New Lead (<60s)"
@@ -59,6 +59,7 @@ export default function LeftDockRail({
           return (
             <button
               key={item.id}
+              data-tour={`nav-${item.id}`}
               onClick={() => setBoardView(item.id)}
               title={item.label}
               className={`relative group w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
@@ -87,7 +88,7 @@ export default function LeftDockRail({
         {/* Crew Field View Button */}
         <button
           onClick={onOpenCrewView}
-          title="Crew Field View (No pricing or margins shown)"
+          data-tour="nav-crew" title="Crew Field View (No pricing or margins shown)"
           className="w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-amber-300 hover:bg-amber-950/30 border border-amber-500/20 transition mt-0.5"
         >
           <HardHat className="w-4 h-4" />
@@ -97,7 +98,7 @@ export default function LeftDockRail({
         {/* Dedicated Settings Button (Contractor's Brand, Templates, Gmail) */}
         <button
           onClick={onOpenSettings}
-          title="Workspace Settings (Brand, Templates & Gmail)"
+          data-tour="nav-settings" title="Workspace Settings (Brand, Templates & Gmail)"
           className="w-16 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-200 hover:text-theme-accent hover:bg-theme-card border border-white/10 transition mt-0.5"
         >
           <Settings className="w-4 h-4" />
@@ -134,7 +135,7 @@ export default function LeftDockRail({
       </aside>
 
       {/* Mobile Fixed Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-theme-surface/95 backdrop-blur-xl border-t border-white/10 px-2 py-1.5 flex items-center justify-around">
+      <nav data-tour="mobile-bottom-nav" className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-theme-surface/95 backdrop-blur-xl border-t border-white/10 px-2 py-1.5 flex items-center justify-around">
         {[
           { id: 'pipeline', label: 'Pipeline', icon: LayoutGrid, action: () => setBoardView('pipeline') },
           { id: 'inbox', label: 'Inbox', icon: Mail, badge: unreadEmailCount, action: () => setBoardView('inbox') },
@@ -147,6 +148,7 @@ export default function LeftDockRail({
           return (
             <button
               key={item.id}
+              data-tour={`mobile-nav-${item.id}`}
               onClick={item.action}
               className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition ${
                 active ? 'text-theme-accent bg-theme-card' : 'text-slate-400'

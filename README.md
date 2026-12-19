@@ -1,8 +1,10 @@
-# JobForge CRM — `dev-full-suite` Branch (v5.9)
+# JobForge CRM — `dev-full-suite` Branch (v6.0)
 
 Engineered by **NTB Development** (part of **NTB Enterprise LLC**).
 
-## What's New in v5.9
-- **Silent Background Accounting Sync:** Removed all user-facing accounting brand references from the CRM workspace UI (Estimator, toasts, and walkthrough).
-- **10-Step Click-by-Click Walkthrough (`TutorialWizardModal.jsx`):** Guides users through every clickable element across the Top Bar, 4-Phase Pipeline & List View, Context Inspector, Estimator (all 5 tabs), Customer Directory, Scoped CRM Inbox, Schedule & Crew View, Settings, and Keyboard Shortcuts.
-- **Keyboard Shortcuts Guide (`KeyboardShortcutsModal.jsx`):** Press **`Ctrl+Shift+?`** (`Cmd+Shift+?`) anytime to open the shortcuts cheat sheet.
+## What's New in v6.0
+- **Live Interactive Spotlight Walkthrough (`TutorialWizardModal.jsx`, `App.jsx`):**
+  - Replaces the centered modal with a live spotlight ring that highlights each exact button and section on both **desktop** and **mobile** (using the bottom nav bar on phones).
+  - Actually opens and clicks through each module as you press **Next**—including all **5 tabs of the Estimator**, **Customer Directory**, **CRM Inbox**, **Schedule**, **Reports**, and all **5 tabs of Settings**.
+  - Includes a **Skip Section** button on every step so users can jump past modules they already know.
+  - Automatically returns to the **4-Phase Pipeline** with the inspector closed when finished or skipped.

@@ -100,7 +100,7 @@ export default function SplitKanbanBoard({
   const activeStagesForPills = PIPELINE_STAGES.filter((s) => s !== 'Paid & Closed');
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col bg-theme-bg overflow-hidden pb-14 md:pb-0">
+    <div data-tour="pipeline-board" className="flex-1 min-w-0 flex flex-col bg-theme-bg overflow-hidden pb-14 md:pb-0">
       {/* Sub-header Toolbar: Title, Board|List Toggle, Inspector Button */}
       <div className="px-4 py-2.5 bg-theme-surface/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5">
@@ -116,7 +116,7 @@ export default function SplitKanbanBoard({
 
           {/* Board | List View Switcher */}
           {boardView !== 'hold_lost' && (
-            <div className="inline-flex items-center p-0.5 rounded-lg bg-theme-card border border-white/10">
+            <div data-tour="view-toggle" className="inline-flex items-center p-0.5 rounded-lg bg-theme-card border border-white/10">
               <button
                 type="button"
                 onClick={() => setViewMode('board')}
@@ -165,7 +165,7 @@ export default function SplitKanbanBoard({
 
       {/* Stage Filter Pills Bar (Quick focus on any of the 9 exact stages) */}
       {boardView !== 'closed' && boardView !== 'hold_lost' && (
-        <div className="px-4 py-2 bg-theme-surface/40 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div data-tour="stage-pills" className="px-4 py-2 bg-theme-surface/40 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto shrink-0">
           <button
             type="button"
             onClick={() => setStageFilter('ALL')}

@@ -138,7 +138,7 @@ export default function ContextInspectorPane({
   };
 
   return (
-    <aside className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[415px] xl:w-[450px] shrink-0 bg-theme-surface border-l border-white/10 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
+    <aside data-tour="context-inspector" className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[415px] xl:w-[450px] shrink-0 bg-theme-surface border-l border-white/10 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
       <div className="px-4 py-3.5 bg-theme-card border-b border-white/10 shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -244,7 +244,7 @@ export default function ContextInspectorPane({
               </div>
               <button
                 type="button"
-                onClick={() => setIsSketchOpen(true)}
+                data-tour="sketch-btn" onClick={() => setIsSketchOpen(true)}
                 className="absolute top-2.5 right-24 px-2.5 py-1 rounded-lg bg-theme-accent text-theme-accentText border border-white/15 text-[10px] font-extrabold inline-flex items-center gap-1 transition"
               >
                 <Pencil className="w-3 h-3" />
@@ -817,7 +817,7 @@ export default function ContextInspectorPane({
 
         <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={() => onOpenEstimator(job.id)}
+            data-tour="open-estimator-btn" onClick={() => onOpenEstimator(job.id)}
             className="py-2.5 px-3 rounded-xl bg-theme-surface hover:brightness-125 border border-white/15 text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 transition"
           >
             <FileText className="w-3.5 h-3.5 text-theme-accent" />

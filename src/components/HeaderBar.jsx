@@ -44,7 +44,7 @@ export default function HeaderBar({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-theme-surface border-b border-white/10 backdrop-blur-xl">
+    <header data-tour="header-bar" className="sticky top-0 z-30 bg-theme-surface border-b border-white/10 backdrop-blur-xl">
       <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {branding.logoDataUrl ? (
@@ -91,7 +91,7 @@ export default function HeaderBar({
           </div>
         </div>
 
-        <div className="order-3 xl:order-2 flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto pb-0.5 xl:pb-0">
+        <div data-tour="focus-pills" className="order-3 xl:order-2 flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto pb-0.5 xl:pb-0">
           <button
             onClick={() => toggleFilter('new_leads')}
             className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
@@ -172,7 +172,7 @@ export default function HeaderBar({
           </div>
 
           <button
-            onClick={onOpenQuickLead}
+            data-tour="quick-lead-btn" onClick={onOpenQuickLead}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-extrabold text-xs bg-theme-accent text-theme-accentText shadow-md hover:brightness-110 active:scale-[0.98] transition"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -183,7 +183,7 @@ export default function HeaderBar({
             <button
               type="button"
               onClick={() => setShowNotifs((v) => !v)}
-              title="Activity Feed"
+              data-tour="activity-bell" title="Activity Feed"
               className="relative p-2 rounded-xl bg-theme-card hover:brightness-125 border border-white/10 text-slate-300 hover:text-white transition"
             >
               <Bell className="w-3.5 h-3.5" />

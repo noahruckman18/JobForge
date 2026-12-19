@@ -44,8 +44,10 @@ export default function SettingsPageView({
   onExportBackup,
   onResetDemo,
   onBackToWorkspace,
+  tourTab,
 }) {
-  const [activeTab, setActiveTab] = useState('brand');
+  const [activeTab, setActiveTab] = useState(tourTab || 'brand');
+  React.useEffect(() => { if (tourTab) setActiveTab(tourTab); }, [tourTab]);
   const [selectedTplId, setSelectedTplId] = useState(serviceTemplates[0]?.id || '');
   const [isExtracting, setIsExtracting] = useState(false);
   const [gmailCfg, setGmailCfg] = useState(() => getGmailConfig());
@@ -142,7 +144,7 @@ export default function SettingsPageView({
       {/* Main Content Layout: Sidebar Tabs + Settings Panel */}
       <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
         {/* Left Navigation Column */}
-        <nav className="md:col-span-1 space-y-1.5 bg-theme-surface border border-white/10 rounded-2xl p-2.5">
+        <nav data-tour="settings-nav" className="md:col-span-1 space-y-1.5 bg-theme-surface border border-white/10 rounded-2xl p-2.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -170,7 +172,7 @@ export default function SettingsPageView({
         </nav>
 
         {/* Right Settings Content Area */}
-        <div className="md:col-span-3 space-y-6">
+        <div data-tour="settings-panel" className="md:col-span-3 space-y-6">
           {/* TAB 1: BRAND & THEME */}
           {activeTab === 'brand' && (
             <div className="rounded-2xl bg-theme-surface border border-white/10 p-5 sm:p-6 space-y-6">

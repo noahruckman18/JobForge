@@ -26,8 +26,10 @@ export default function EstimatorModal({
   branding,
   onClose,
   onUpdateJob,
+  tourTab,
 }) {
-  const [subTab, setSubTab] = useState('calculator');
+  const [subTab, setSubTab] = useState(tourTab || 'calculator');
+  React.useEffect(() => { if (tourTab) setSubTab(tourTab); }, [tourTab]);
   const [signerName, setSignerName] = useState(customer?.name || '');
   const [sigDataUrl, setSigDataUrl] = useState(job?.estimate?.signatureDataUrl || '');
   const [poCopied, setPoCopied] = useState(false);
@@ -178,7 +180,7 @@ export default function EstimatorModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
-      <div className="bg-theme-surface text-slate-100 w-full h-full sm:h-auto sm:max-h-[94vh] sm:max-w-5xl sm:rounded-2xl shadow-2xl border border-white/15 flex flex-col overflow-hidden">
+      <div data-tour="estimator-modal" className="bg-theme-surface text-slate-100 w-full h-full sm:h-auto sm:max-h-[94vh] sm:max-w-5xl sm:rounded-2xl shadow-2xl border border-white/15 flex flex-col overflow-hidden">
         <div className="px-4 sm:px-6 py-4 bg-theme-surface text-white flex items-center justify-between border-b border-white/10 shrink-0 no-print">
           <div>
             <h2 className="font-extrabold text-base sm:text-lg">
@@ -196,7 +198,7 @@ export default function EstimatorModal({
           </button>
         </div>
 
-        <div className="flex border-b border-white/10 bg-theme-bg px-4 shrink-0 overflow-x-auto no-print">
+        <div data-tour="estimator-tabs" className="flex border-b border-white/10 bg-theme-bg px-4 shrink-0 overflow-x-auto no-print">
           {[
             { id: 'calculator', label: '1. Profit Calculator' },
             { id: 'proposal', label: '2. Branded Proposal & PDF' },
