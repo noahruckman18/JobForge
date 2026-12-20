@@ -12,7 +12,7 @@ export const FEATURES = {
   phase2C_webSyncAndCsv: true,    // Web Lead Sync, Reminders & CSV Import
 
   // Optional Add-On Packs
-  addon_fieldStormPro: true,      // Roof Sketchpad, Insurance Supplement Tracker, Crew View (EN|ES + OSHA)
-  addon_officeEmail: true,        // Label-Scoped CRM Inbox (Gmail), Pricebook, Google Review SMS
-  addon_executiveInsights: true,  // Reports, Receivables Aging, Bulk List Actions & Ctrl+K
+  addon_fieldStormPro: false,      // Roof Sketchpad, Insurance Supplement Tracker, Crew View (EN|ES + OSHA)
+  addon_officeEmail: false,        // Label-Scoped CRM Inbox (Gmail), Pricebook, Google Review SMS
+  addon_executiveInsights: false,  // Reports, Receivables Aging, Bulk List Actions & Ctrl+K
 };
