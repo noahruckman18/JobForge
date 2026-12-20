@@ -7,7 +7,7 @@
  */
 export const FEATURES = {
   // Phase 2 Expansion Modules
-  phase2A_materialPO: false,       // Material PO & Supplier Tracking
+  phase2A_materialPO: true,       // Material PO & Supplier Tracking
   phase2B_subsAndMatrix: false,    // Subcontractors, Compliance & 14-Day Matrix
   phase2C_webSyncAndCsv: false,    // Web Lead Sync, Reminders & CSV Import
 
