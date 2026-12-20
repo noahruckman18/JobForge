@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 export const PIPELINE_STAGES = [
   'New Lead',
   'Visit Scheduled',
@@ -21,6 +32,21 @@ export const STAGE_ACCENTS = {
   'Work Complete / Awaiting Payment': '#F472B6',
   'Paid & Closed': '#10B981',
 };
+
+export const CREW_OPTIONS = [
+  'Unassigned',
+  'Crew A — Tear-Off & Shingles',
+  'Crew B — Repairs & Flashing',
+  'Crew C — Seamless Gutters & Siding',
+  'Owner Inspection / Sales',
+];
+
+export const EXPENSE_CATEGORIES = [
+  'Materials',
+  'Subcontractor Labor',
+  'Dumpster / Disposal',
+  'Permits / Other',
+];
 
 export const HOLD_STATUSES = ['On Hold', 'Lost'];
 
@@ -67,6 +93,14 @@ export const INITIAL_BRANDING = {
   developerTagline: 'Web & Software Engineering',
   developerLogoUrl: './ntb-app-icon-color.jpeg',
   developerFullLogoUrl: './ntb-enterprises-color.jpeg',
+  colorMode: 'dark',
+  minMarginPct: 25,
+  googleReviewUrl: 'https://g.page/r/velox-exteriors/review',
+  customFieldDefs: [
+    { id: 'cf-permit', label: 'Permit #' },
+    { id: 'cf-hoa', label: 'HOA Approval' },
+    { id: 'cf-gate', label: 'Gate Code' },
+  ],
 };
 
 export const INITIAL_SERVICE_TEMPLATES = [
@@ -126,6 +160,7 @@ export const INITIAL_SERVICE_TEMPLATES = [
 
 const todayStr = new Date().toISOString().split('T')[0];
 const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+const inTwoDays = new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0];
 const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
 
 export const INITIAL_CUSTOMERS = [
@@ -221,6 +256,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Follow up on signed proposal',
     nextActionDue: todayStr,
+    scheduledDate: inTwoDays,
+    assignedCrew: 'Crew A — Tear-Off & Shingles',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: false,
@@ -292,6 +329,7 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
+    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },
@@ -305,6 +343,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Completed — Warranty active',
     nextActionDue: '2024-09-14',
+    scheduledDate: '2024-09-14',
+    assignedCrew: 'Crew B — Repairs & Flashing',
     depositChecked: true,
     materialsChecked: true,
     isInsurance: false,
@@ -366,6 +406,24 @@ export const INITIAL_JOBS = [
       signedAt: '2024-09-12',
       changeOrders: [],
     },
+    actualExpenses: [
+      {
+        id: 'exp-1',
+        vendor: 'ABC Supply Co.',
+        category: 'Materials',
+        amount: 108,
+        date: '2024-09-13',
+        notes: 'Step flashing coil + pipe boot',
+      },
+      {
+        id: 'exp-2',
+        vendor: 'R. Morales Repair Tech',
+        category: 'Subcontractor Labor',
+        amount: 180,
+        date: '2024-09-14',
+        notes: 'Half-day chimney seal & flash',
+      },
+    ],
     payments: [
       {
         id: 'pay-1',
@@ -387,6 +445,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Call back & confirm morning inspection',
     nextActionDue: todayStr,
+    scheduledDate: todayStr,
+    assignedCrew: 'Owner Inspection / Sales',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: false,
@@ -411,6 +471,7 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
+    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
   },
@@ -424,6 +485,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'Confirm material drop date with builder',
     nextActionDue: tomorrow,
+    scheduledDate: tomorrow,
+    assignedCrew: 'Crew C — Seamless Gutters & Siding',
     depositChecked: true,
     materialsChecked: true,
     isInsurance: false,
@@ -476,6 +539,16 @@ export const INITIAL_JOBS = [
       signedAt: '2026-12-06',
       changeOrders: [],
     },
+    actualExpenses: [
+      {
+        id: 'exp-3',
+        vendor: 'Beacon Building Products',
+        category: 'Materials',
+        amount: 495,
+        date: '2026-12-07',
+        notes: 'Trim coil & stainless siding nails',
+      },
+    ],
     payments: [
       {
         id: 'pay-2',
@@ -497,6 +570,8 @@ export const INITIAL_JOBS = [
     holdStatus: '',
     nextAction: 'On-site roof measurement & photo checklist',
     nextActionDue: yesterday,
+    scheduledDate: todayStr,
+    assignedCrew: 'Owner Inspection / Sales',
     depositChecked: false,
     materialsChecked: false,
     isInsurance: true,
@@ -521,7 +596,174 @@ export const INITIAL_JOBS = [
       signedAt: '',
       changeOrders: [],
     },
+    actualExpenses: [],
     payments: [],
     neatbooksSyncStatus: 'pending',
+  },
+];
+
+
+export const INITIAL_EMAILS = [
+  {
+    id: 'em-1',
+    threadId: 'th-102',
+    jobId: 'job-102',
+    customerId: 'cust-1',
+    direction: 'inbound',
+    fromName: 'Marcus Vance',
+    fromEmail: 'mvance@example.com',
+    toEmail: 'leonel@veloxexteriors.com',
+    subject: 'Re: Full Architectural Roof & Seamless Gutters Proposal (#JOB-102)',
+    snippet: 'Hey Leonel, thanks for sending over the numbers. Quick question on the Class 4 shingle upgrade...',
+    body: 'Hey Leonel,\n\nThanks for sending over the numbers for 722 Birch Ln. Quick question on the Class 4 Impact-Resistant Shingle Upgrade (+$2,100) — does that usually qualify for a homeowner insurance discount, and how soon could Crew A get us on the schedule if we sign today?\n\nThanks,\nMarcus Vance',
+    date: 'Today, 10:14 AM',
+    unread: true,
+    labelName: 'JobForge',
+  },
+  {
+    id: 'em-2',
+    threadId: 'th-105',
+    jobId: 'job-105',
+    customerId: 'cust-4',
+    direction: 'inbound',
+    fromName: 'Trevor Vance (State Farm)',
+    fromEmail: 'trevor.adjuster@example.com',
+    toEmail: 'leonel@veloxexteriors.com',
+    subject: 'Claim #SF-882910-HAIL — 880 Pine St Roof & Gutter Photos',
+    snippet: 'Hi Leonel, I am assigned as the field adjuster for Mike & Amy Cole. Please send over your roof measurement & photo report...',
+    body: 'Hi Leonel,\n\nI am assigned as the field adjuster for Mike & Amy Cole (Claim #SF-882910-HAIL at 880 Pine St). Once you complete your on-site inspection today, please reply to this thread with your tear-off/ridge measurements and annotated shingle damage photos so we can review the scope.\n\nBest,\nTrevor Vance\nProperty Claims Adjuster | State Farm',
+    date: 'Yesterday, 4:42 PM',
+    unread: true,
+    labelName: 'JobForge',
+  },
+  {
+    id: 'em-3',
+    threadId: 'th-104',
+    jobId: 'job-104',
+    customerId: 'cust-3',
+    direction: 'outbound',
+    fromName: 'Leonel (Velox Exteriors)',
+    fromEmail: 'leonel@veloxexteriors.com',
+    toEmail: 'estimating@oakridgebuilders.com',
+    subject: 'Material Drop Confirmation — Oakridge Duplex Lot 4 (1904 Elm Rd)',
+    snippet: 'Hi D. Henderson, confirming deposit check #10892 ($4,345) cleared and Crew C is locked in...',
+    body: 'Hi D. Henderson,\n\nConfirming deposit check #10892 ($4,345) has been logged and Crew C is locked in for the duplex siding & fascia wrap at 1904 Elm Rd. Please make sure the siding pallets are staged on the driveway pad by 7:30 AM.\n\nBest,\nLeonel\nVelox Exteriors',
+    date: 'Dec 07, 2:15 PM',
+    unread: false,
+    labelName: 'JobForge',
+  },
+];
+
+
+export const INITIAL_PRICEBOOK = [
+  {
+    id: 'pb-1',
+    description: 'Architectural Shingle Tear-Off & Full System Install',
+    unit: 'square',
+    quantity: 1,
+    wastePct: 10,
+    materialCost: 150,
+    subLaborCost: 90,
+    sellingPrice: 560,
+  },
+  {
+    id: 'pb-2',
+    description: '6" Seamless Aluminum Gutters & Downspouts',
+    unit: 'linear_foot',
+    quantity: 1,
+    wastePct: 5,
+    materialCost: 4.25,
+    subLaborCost: 3.0,
+    sellingPrice: 17.5,
+  },
+  {
+    id: 'pb-3',
+    description: 'Ridge Vent Installation',
+    unit: 'linear_foot',
+    quantity: 1,
+    wastePct: 5,
+    materialCost: 2.5,
+    subLaborCost: 2.0,
+    sellingPrice: 11.0,
+  },
+  {
+    id: 'pb-4',
+    description: 'Roll-Off Dumpster & Haul-Away Fee',
+    unit: 'flat',
+    quantity: 1,
+    wastePct: 0,
+    materialCost: 450,
+    subLaborCost: 0,
+    sellingPrice: 650,
+  },
+  {
+    id: 'pb-5',
+    description: 'OSB Roof Decking Sheet Replacement',
+    unit: 'flat',
+    quantity: 1,
+    wastePct: 0,
+    materialCost: 28,
+    subLaborCost: 25,
+    sellingPrice: 85,
+  },
+];
+
+
+export const SAFETY_CHECKLIST_ITEMS = [
+  { id: 'harnesses', label: 'Harnesses, Ropes & Anchors Inspected' },
+  { id: 'ladders', label: 'Ladders Tied Off & Ground Level Verified' },
+  { id: 'dumpster', label: 'Dumpster Pad & Driveway Protection Placed' },
+  { id: 'powerlines', label: 'Overhead Power Lines & Obstacles Cleared' },
+  { id: 'magnet', label: 'Final Nail Magnet Sweep Scheduled' },
+];
+
+
+export const SUPPLIER_OPTIONS = [
+  'Home Depot',
+  'Menards',
+  'Reese Wholesale',
+  'ABC Supply Co.',
+  'Beacon Building Products',
+  'SRS Distribution',
+  'Local Supplier',
+];
+
+export const INITIAL_SUBCONTRACTORS = [
+  {
+    id: 'sub-1',
+    name: 'Crew A — Tear-Off & Shingles (R. Morales)',
+    trade: 'Roofing',
+    phone: '(555) 310-4421',
+    defaultRate: '$95 / square',
+    w9OnFile: true,
+    glExpiration: '2027-06-15',
+    wcExpiration: '2027-01-10', // Expiring soon (<30 days alert!)
+    payouts: [
+      { id: 'sp-1', jobTitle: 'Chimney Flashing Leak Repair', amount: 180, type: 'Base', status: 'Paid', date: '2024-09-14' },
+    ],
+  },
+  {
+    id: 'sub-2',
+    name: 'Crew B — Repairs & Flashing (J. Carter)',
+    trade: 'Repairs & Flashing',
+    phone: '(555) 422-8810',
+    defaultRate: '$85 / hr or Flat',
+    w9OnFile: true,
+    glExpiration: '2027-08-22',
+    wcExpiration: '2027-08-22',
+    payouts: [],
+  },
+  {
+    id: 'sub-3',
+    name: 'Crew C — Seamless Gutters & Siding (M. Ortiz)',
+    trade: 'Gutters & Siding',
+    phone: '(555) 619-3302',
+    defaultRate: '$3.00 / LF',
+    w9OnFile: false,
+    glExpiration: '2026-12-10', // Expired alert!
+    wcExpiration: '2027-05-01',
+    payouts: [
+      { id: 'sp-2', jobTitle: 'New Construction Duplex Siding', amount: 1500, type: 'Draw', status: 'Owed', date: '2026-12-18' },
+    ],
   },
 ];

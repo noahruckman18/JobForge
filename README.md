@@ -1,8 +1,21 @@
-# JobForge CRM — Dynamic White-Label Split-Pane Workspace (v4.2)
+# JobForge CRM — Feature-Flagged Multi-Branch Edition (v7.3)
 
-Engineered by **NTB Development** (part of **NTB Enterprises LLC** alongside **NTB Financial**).
+Copyright (c) 2026 **NTB Development / NTB Enterprise LLC**. All Rights Reserved.
 
-## What's New in v4.2
-- **Curated Theme Presets (`src/utils/themeEngine.js`):** Renamed all starter themes (removing client names) and named the signature deep navy & electric cyan theme **NTB Development**.
-- **Dedicated NTB Development & NTB Financial Inquiry Experience (`DeveloperLandingPage.jsx`):** Clicking **NTB Development** in the bottom-left dock opens the overview dialog, and clicking **Inquire** routes users to a dedicated, strictly NTB-branded page (never overridden by client white-label settings) with direct routing to your Jotform intakes for **Taxes & Bookkeeping**, **Custom Websites**, and **Custom Apps / CRMs**.
-- **Official Logo Assets Bundled (`public/`):** Includes `ntb-app-icon-color.jpeg` (for compact dock badges) and `ntb-enterprises-color.jpeg` (for the dedicated NTB Development & Enterprises showcase page).
+## Branch & Feature-Flag Workflow (Zero File Deletions)
+All code lives cleanly in this repository. Control which Phase or Add-On Pack is active on any branch by flipping booleans inside **`src/config/features.js`**:
+
+```js
+export const FEATURES = {
+  phase2A_materialPO: false,       // Material PO & Supplier Tracking
+  phase2B_subsAndMatrix: false,    // Subcontractors, Compliance & 14-Day Matrix
+  phase2C_webSyncAndCsv: false,    // Web Lead Sync, Reminders & CSV Import
+  addon_fieldStormPro: false,      // Roof Sketchpad, Insurance Supplement Tracker, Crew View
+  addon_officeEmail: false,        // Label-Scoped CRM Inbox (Gmail), Pricebook, Google Review SMS
+  addon_executiveInsights: false,  // Reports, Receivables Aging, Bulk List Actions & Ctrl+K
+};
+```
+
+- **Settings** stays permanently on the left navigation bar (`LeftDockRail.jsx`).
+- **Tailored Walkthrough (`Alt+T`):** `TutorialWizardModal.jsx` automatically skips steps for disabled features so the tour always matches the active branch.
+- **Deploy from any branch:** `.github/workflows/deploy.yml` supports both `push` (for `main`, `phase-1`, `phase-2`, and `addon-*`) and manual `workflow_dispatch` from the GitHub Actions tab.

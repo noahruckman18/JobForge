@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useState } from 'react';
 import {
   X,
@@ -12,11 +23,19 @@ import {
   FileText,
   Plus,
   Compass,
+  MessageSquare,
+  Users,
+  Mail,
+  ExternalLink,
+  Pencil,
+  Star,
 } from 'lucide-react';
+import RoofSketchpadModal from './RoofSketchpadModal';
 import {
   PIPELINE_STAGES,
   HOLD_STATUSES,
   PHOTO_CHECKLIST_ITEMS,
+  CREW_OPTIONS,
 } from '../data/seedData';
 import { calculateJobFinancials } from '../services/dataAdapter';
 
@@ -34,12 +53,19 @@ export default function ContextInspectorPane({
   onOpenEstimator,
   onCreateNewJobAtProperty,
   isOnline,
+  branding,
+  emails = [],
+  onAddEmail,
+  onOpenCustomerPortal,
 }) {
   const [inspectorTab, setInspectorTab] = useState('inspector');
   const [newNoteText, setNewNoteText] = useState('');
   const [photoPhase, setPhotoPhase] = useState('before');
   const [photoChecklistId, setPhotoChecklistId] = useState('before');
   const [photoCaption, setPhotoCaption] = useState('');
+  const [quickEmailBody, setQuickEmailBody] = useState('');
+  const [newLogText, setNewLogText] = useState('');
+  const [isSketchOpen, setIsSketchOpen] = useState(false);
 
   if (!isOpen || !job) return null;
 
@@ -47,6 +73,35 @@ export default function ContextInspectorPane({
   const fin = calculateJobFinancials(job);
   const template = serviceTemplates.find((t) => t.id === job.serviceTemplateId);
   const sharedPhotos = (job.photos || []).filter((p) => p.shareWithHomeowner);
+  const jobEmails = emails.filter(
+    (em) =>
+      em.jobId === job.id ||
+      (customer?.email &&
+        (em.fromEmail?.toLowerCase() === customer.email.toLowerCase() ||
+          em.toEmail?.toLowerCase() === customer.email.toLowerCase())) ||
+      (job.adjusterEmail &&
+        (em.fromEmail?.toLowerCase() === job.adjusterEmail.toLowerCase() ||
+          em.toEmail?.toLowerCase() === job.adjusterEmail.toLowerCase()))
+  );
+
+  const firstName = customer?.name?.split(' ')[0] || 'there';
+  const shortAddr = property?.address?.split(',')[0] || 'your property';
+  const company = branding?.companyName || 'Velox Exteriors';
+
+  const smsTemplates = [
+    {
+      label: 'On My Way',
+      body: `Hi ${firstName}, this is ${company}. We're on our way to ${shortAddr} for your roof/exterior inspection!`,
+    },
+    {
+      label: 'Quote Ready',
+      body: `Hi ${firstName}, your ${company} proposal for ${job.title} ($${fin.contractTotal.toLocaleString()}) is ready to review. Let me know if you have any questions!`,
+    },
+    {
+      label: 'Material Drop',
+      body: `Hi ${firstName}, quick heads-up from ${company}: materials for your project at ${shortAddr} are scheduled to arrive ahead of our crew.`,
+    },
+  ];
 
   const handleAddNote = (e) => {
     e.preventDefault();
@@ -94,7 +149,7 @@ export default function ContextInspectorPane({
   };
 
   return (
-    <aside className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[410px] xl:w-[445px] shrink-0 bg-theme-surface border-l border-white/10 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
+    <aside data-tour="context-inspector" className="fixed inset-0 z-40 lg:static lg:z-auto w-full lg:w-[415px] xl:w-[450px] shrink-0 bg-theme-surface border-l border-white/10 flex flex-col h-full lg:h-[calc(100vh-57px)] shadow-2xl">
       <div className="px-4 py-3.5 bg-theme-card border-b border-white/10 shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -160,9 +215,10 @@ export default function ContextInspectorPane({
 
       <div className="flex border-b border-white/10 bg-theme-surface px-3 shrink-0">
         {[
-          { id: 'inspector', label: 'Aerial & Scope' },
+          { id: 'inspector', label: 'Aerial' },
+          { id: 'emails', label: `Emails (${jobEmails.length})` },
           { id: 'photos', label: `Photos (${job.photos?.length || 0})` },
-          { id: 'notes', label: `Notes & Ins. (${job.notes?.length || 0})` },
+          { id: 'notes', label: `Notes (${job.notes?.length || 0})` },
         ].map((t) => (
           <button
             key={t.id}
@@ -188,7 +244,7 @@ export default function ContextInspectorPane({
                   'https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=900&q=80'
                 }
                 alt="Aerial roof view"
-                className="w-full h-40 object-cover opacity-90 group-hover:scale-[1.02] transition duration-300"
+                className="w-full h-36 object-cover opacity-90 group-hover:scale-[1.02] transition duration-300"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
               <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
@@ -197,6 +253,14 @@ export default function ContextInspectorPane({
                   {property?.roofSquares || '28.5 Sq'} • {property?.roofPitch || '6/12'}
                 </span>
               </div>
+              <button
+                type="button"
+                data-tour="sketch-btn" onClick={() => setIsSketchOpen(true)}
+                className="absolute top-2.5 right-24 px-2.5 py-1 rounded-lg bg-theme-accent text-theme-accentText border border-white/15 text-[10px] font-extrabold inline-flex items-center gap-1 transition"
+              >
+                <Pencil className="w-3 h-3" />
+                <span>Sketch</span>
+              </button>
               <a
                 href={`https://maps.google.com/?q=${encodeURIComponent(property?.address || '')}`}
                 target="_blank"
@@ -211,6 +275,26 @@ export default function ContextInspectorPane({
               </div>
             </div>
 
+            {/* One-Tap Customer SMS Templates */}
+            <div className="bg-theme-card/85 p-3 rounded-2xl border border-white/10 space-y-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-theme-accent" />
+                One-Tap Customer Text Updates
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {smsTemplates.map((tpl) => (
+                  <a
+                    key={tpl.label}
+                    href={`sms:${customer?.phone || ''}?body=${encodeURIComponent(tpl.body)}`}
+                    className="px-2.5 py-1.5 rounded-lg bg-theme-surface hover:brightness-125 border border-white/15 text-[11px] font-bold text-slate-200 hover:text-theme-accent transition"
+                  >
+                    {tpl.label} &rarr;
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Pipeline Stage, Crew Assignment & Scheduling */}
             <div className="grid grid-cols-2 gap-2.5 bg-theme-card/85 p-3 rounded-2xl border border-white/10">
               <div>
                 <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
@@ -251,6 +335,37 @@ export default function ContextInspectorPane({
 
               <div className="col-span-2 grid grid-cols-3 gap-2">
                 <div className="col-span-2">
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1 flex items-center gap-1">
+                    <Users className="w-3 h-3 text-theme-accent" />
+                    Assigned Crew
+                  </label>
+                  <select
+                    value={job.assignedCrew || 'Unassigned'}
+                    onChange={(e) => onUpdateJob(job.id, { assignedCrew: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs font-semibold text-white"
+                  >
+                    {CREW_OPTIONS.map((crew) => (
+                      <option key={crew} value={crew}>
+                        {crew}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
+                    Install / Visit
+                  </label>
+                  <input
+                    type="date"
+                    value={job.scheduledDate || job.nextActionDue || ''}
+                    onChange={(e) => onUpdateJob(job.id, { scheduledDate: e.target.value })}
+                    className="w-full px-2 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="col-span-2 grid grid-cols-3 gap-2">
+                <div className="col-span-2">
                   <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
                     Next Action
                   </label>
@@ -263,13 +378,13 @@ export default function ContextInspectorPane({
                 </div>
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
-                    Due Date
+                    Follow-Up Due
                   </label>
                   <input
                     type="date"
                     value={job.nextActionDue || ''}
                     onChange={(e) => onUpdateJob(job.id, { nextActionDue: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
+                    className="w-full px-2 py-1.5 rounded-xl bg-theme-surface border border-white/10 text-xs text-white"
                   />
                 </div>
               </div>
@@ -315,6 +430,83 @@ export default function ContextInspectorPane({
               </div>
             </div>
 
+            {/* Custom Fields (Configured in Settings) */}
+            {(branding?.customFieldDefs || []).length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-theme-card/85 p-3 rounded-2xl border border-white/10">
+                {branding.customFieldDefs.map((cf) => (
+                  <div key={cf.id}>
+                    <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">
+                      {cf.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={job.customFields?.[cf.id] || ''}
+                      onChange={(e) =>
+                        onUpdateJob(job.id, {
+                          customFields: {
+                            ...(job.customFields || {}),
+                            [cf.id]: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="—"
+                      className="w-full px-2 py-1 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Daily Field Log / Site Diary */}
+            <div className="bg-theme-card/85 p-3 rounded-2xl border border-white/10 space-y-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 block">
+                Daily Field Log / Site Diary
+              </span>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newLogText.trim()) return;
+                  const entry = {
+                    id: `dl-${Date.now()}`,
+                    text: newLogText.trim(),
+                    time: new Date().toLocaleString([], {
+                      month: 'short',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }),
+                  };
+                  onUpdateJob(job.id, { fieldLogs: [entry, ...(job.fieldLogs || [])] });
+                  setNewLogText('');
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  type="text"
+                  value={newLogText}
+                  onChange={(e) => setNewLogText(e.target.value)}
+                  placeholder="Crew check-in, material drop, inspection..."
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-lg bg-theme-accent text-theme-accentText text-[11px] font-extrabold"
+                >
+                  Log
+                </button>
+              </form>
+              {(job.fieldLogs || []).length > 0 && (
+                <div className="space-y-1.5 max-h-28 overflow-y-auto pt-1">
+                  {job.fieldLogs.map((l) => (
+                    <div key={l.id} className="text-[11px] text-slate-300 flex justify-between gap-2">
+                      <span>{l.text}</span>
+                      <span className="text-[10px] text-slate-500 shrink-0">{l.time}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-bold text-slate-300">Field Specs &amp; Measurements</span>
@@ -329,6 +521,90 @@ export default function ContextInspectorPane({
               />
             </div>
           </>
+        )}
+
+        {inspectorTab === 'emails' && (
+          <div className="space-y-3.5">
+            <div className="p-3 rounded-xl bg-theme-card border border-white/10 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-theme-accent flex items-center gap-1">
+                  <Mail className="w-3.5 h-3.5" />
+                  Send Email to {customer?.name || 'Customer'}
+                </span>
+                <span className="text-[10px] text-slate-400">
+                  {customer?.email || 'No email on file'}
+                </span>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!quickEmailBody.trim() || !onAddEmail) return;
+                  onAddEmail(
+                    {
+                      id: `em-${Date.now()}`,
+                      threadId: `th-${job.id}`,
+                      jobId: job.id,
+                      customerId: customer?.id || '',
+                      direction: 'outbound',
+                      fromName: `${branding?.ownerName || 'Owner'} (${company})`,
+                      fromEmail: branding?.email || '',
+                      toEmail: customer?.email || 'customer@example.com',
+                      subject: `${job.title} — Update from ${company}`,
+                      snippet: quickEmailBody.trim().slice(0, 100),
+                      body: quickEmailBody.trim(),
+                      date: 'Just now',
+                      unread: false,
+                      labelName: 'JobForge',
+                    },
+                    false
+                  );
+                  setQuickEmailBody('');
+                }}
+                className="space-y-2"
+              >
+                <textarea
+                  rows={3}
+                  value={quickEmailBody}
+                  onChange={(e) => setQuickEmailBody(e.target.value)}
+                  placeholder={`Email ${customer?.email || 'customer'} directly from JobForge...`}
+                  className="w-full px-3 py-2 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2 rounded-xl bg-theme-accent text-theme-accentText text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Send &amp; Log to JobForge Folder</span>
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-2.5">
+              {jobEmails.length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-6">
+                  No emails tagged &ldquo;JobForge&rdquo; for this job yet.
+                </p>
+              ) : (
+                jobEmails.map((em) => (
+                  <div
+                    key={em.id}
+                    className="p-3 rounded-xl bg-theme-card border border-white/10 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-white truncate">
+                        {em.direction === 'outbound' ? `To: ${em.toEmail}` : em.fromName}
+                      </span>
+                      <span className="text-[10px] text-slate-400 shrink-0">{em.date}</span>
+                    </div>
+                    <p className="font-bold text-theme-accent text-[11px]">{em.subject}</p>
+                    <p className="text-slate-300 text-[11px] whitespace-pre-wrap leading-relaxed">
+                      {em.body}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         )}
 
         {inspectorTab === 'photos' && (
@@ -466,6 +742,45 @@ export default function ContextInspectorPane({
                     placeholder="Adjuster Phone..."
                     className="w-full px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
                   />
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <input
+                      type="number"
+                      value={job.insuranceRcv || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceRcv: e.target.value })}
+                      placeholder="RCV ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={job.insuranceAcv || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceAcv: e.target.value })}
+                      placeholder="ACV ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={job.insuranceDeductible || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceDeductible: e.target.value })}
+                      placeholder="Deductible ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={job.insuranceDepreciation || ''}
+                      onChange={(e) => onUpdateJob(job.id, { insuranceDepreciation: e.target.value })}
+                      placeholder="Recov. Depr. ($)"
+                      className="px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs text-white"
+                    />
+                  </div>
+                  <select
+                    value={job.supplementStatus || 'Pending'}
+                    onChange={(e) => onUpdateJob(job.id, { supplementStatus: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-theme-surface border border-white/10 text-xs font-bold text-purple-300"
+                  >
+                    <option value="Pending">Supplement: Pending</option>
+                    <option value="Submitted">Supplement: Submitted</option>
+                    <option value="Approved">Supplement: Approved</option>
+                  </select>
                 </div>
               )}
             </div>
@@ -501,6 +816,7 @@ export default function ContextInspectorPane({
         )}
       </div>
 
+      {/* Bottom Sticky Quote & Customer Action Dock */}
       <div className="p-4 bg-theme-card border-t border-white/10 shrink-0 space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -513,7 +829,9 @@ export default function ContextInspectorPane({
               </span>
               {fin.contractTotal > 0 && (
                 <span className="text-[11px] font-bold text-emerald-400">
-                  (${fin.netProfit.toLocaleString()} est. profit)
+                  ($
+                  {(fin.hasActualExpenses ? fin.realNetProfit : fin.netProfit).toLocaleString()}{' '}
+                  {fin.hasActualExpenses ? 'real' : 'est.'} profit)
                 </span>
               )}
             </div>
@@ -525,9 +843,31 @@ export default function ContextInspectorPane({
           )}
         </div>
 
+        {job.stage === 'Paid & Closed' && (
+          <a
+            href={`sms:${customer?.phone || ''}?body=${encodeURIComponent(
+              `Hi ${firstName}, thank you for trusting ${company} with your project at ${shortAddr}! If you loved our work, we'd really appreciate a quick Google review: ${branding?.googleReviewUrl || ''}`
+            )}`}
+            className="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] font-extrabold text-amber-300 inline-flex items-center justify-center gap-1.5 transition"
+          >
+            <Star className="w-3.5 h-3.5" />
+            <span>Send Google Review Request SMS</span>
+          </a>
+        )}
+
+        {onOpenCustomerPortal && (
+          <button
+            onClick={() => onOpenCustomerPortal(job.id)}
+            className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-bold text-[#00D2FF] inline-flex items-center justify-center gap-1.5 transition"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Preview Homeowner Portal Link</span>
+          </button>
+        )}
+
         <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={() => onOpenEstimator(job.id)}
+            data-tour="open-estimator-btn" onClick={() => onOpenEstimator(job.id)}
             className="py-2.5 px-3 rounded-xl bg-theme-surface hover:brightness-125 border border-white/15 text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 transition"
           >
             <FileText className="w-3.5 h-3.5 text-theme-accent" />
@@ -543,6 +883,25 @@ export default function ContextInspectorPane({
           </a>
         </div>
       </div>
+      <RoofSketchpadModal
+        isOpen={isSketchOpen}
+        onClose={() => setIsSketchOpen(false)}
+        aerialUrl={property?.aerialImageUrl}
+        jobTitle={job.title}
+        onSaveToPhotos={(dataUrl) => {
+          const photoObj = {
+            id: `p-sketch-${Date.now()}`,
+            phase: 'before',
+            checklistId: 'before',
+            caption: 'Annotated Roof Sketch / Damage Map',
+            url: dataUrl,
+            shareWithHomeowner: true,
+            synced: isOnline,
+          };
+          onUpdateJob(job.id, { photos: [photoObj, ...(job.photos || [])] });
+          setInspectorTab('photos');
+        }}
+      />
     </aside>
   );
 }

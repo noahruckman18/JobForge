@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ *  JobForge CRM — Proprietary Software
+ *  Copyright (c) 2026 NTB Development / NTB Enterprise LLC. All Rights Reserved.
+ *
+ *  This source code, architecture, UI design, and workflow logic are the
+ *  exclusive intellectual property of NTB Development (NTB Enterprise LLC).
+ *  Unauthorized copying, redistribution, resale, or modification—in whole or
+ *  in part—is strictly prohibited without prior written permission.
+ * ============================================================================
+ */
 import React, { useState } from 'react';
 import {
   Calendar as CalendarIcon,
@@ -24,6 +35,7 @@ export default function ScheduleCalendarView({
 }) {
   const [selectedCrewFilter, setSelectedCrewFilter] = useState('All Crews');
   const [weekOffset, setWeekOffset] = useState(0);
+  const [viewMode, setViewMode] = useState('calendar'); // 'calendar' | 'matrix'
 
   const activeJobs = jobs.filter((j) => !j.holdStatus && j.stage !== 'Paid & Closed');
 
@@ -77,6 +89,27 @@ export default function ScheduleCalendarView({
           </div>
         </div>
 
+        <div className="inline-flex items-center p-0.5 rounded-lg bg-theme-card border border-white/10">
+          <button
+            type="button"
+            onClick={() => setViewMode('calendar')}
+            className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
+              viewMode === 'calendar' ? 'bg-theme-accent text-theme-accentText' : 'text-slate-400'
+            }`}
+          >
+            7-Day Board
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('matrix')}
+            className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
+              viewMode === 'matrix' ? 'bg-theme-accent text-theme-accentText' : 'text-slate-400'
+            }`}
+          >
+            14-Day Crew Matrix
+          </button>
+        </div>
+
         {/* Crew Filter */}
         <div className="flex items-center gap-2">
           <Users className="w-3.5 h-3.5 text-slate-400" />
@@ -95,7 +128,63 @@ export default function ScheduleCalendarView({
         </div>
       </div>
 
-      {/* 7-Day Horizontal Schedule Grid */}
+      {viewMode === 'matrix' ? (
+        <div className="flex-1 overflow-auto p-4">
+          <div className="rounded-2xl bg-theme-surface border border-white/10 overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[900px] text-xs">
+              <thead>
+                <tr className="border-b border-white/10 bg-theme-card/60 text-[10px] font-extrabold uppercase text-slate-400">
+                  <th className="py-2.5 px-3 sticky left-0 bg-theme-surface">Crew</th>
+                  {Array.from({ length: 14 }, (_, i) => {
+                    const d = new Date(Date.now() + (weekOffset * 7 + i) * 86400000);
+                    return (
+                      <th key={i} className="py-2.5 px-2 text-center">
+                        {d.toLocaleDateString('en-US', { weekday: 'short' })}
+                        <br />
+                        <span className="text-slate-300">{d.getDate()}</span>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {CREW_OPTIONS.filter((c) => c !== 'Unassigned').map((crew) => (
+                  <tr key={crew}>
+                    <td className="py-3 px-3 font-bold text-white sticky left-0 bg-theme-surface whitespace-nowrap">
+                      {crew.split('—')[0]}
+                    </td>
+                    {Array.from({ length: 14 }, (_, i) => {
+                      const d = new Date(Date.now() + (weekOffset * 7 + i) * 86400000);
+                      const iso = d.toISOString().split('T')[0];
+                      const count = activeJobs.filter(
+                        (j) =>
+                          j.assignedCrew === crew &&
+                          (j.scheduledDate || j.nextActionDue) === iso
+                      ).length;
+                      return (
+                        <td key={i} className="py-2 px-1 text-center">
+                          <span
+                            className={`inline-block w-8 py-1 rounded-lg text-[10px] font-extrabold ${
+                              count === 0
+                                ? 'bg-emerald-950/40 text-emerald-400'
+                                : count === 1
+                                ? 'bg-amber-950/60 text-amber-300'
+                                : 'bg-rose-950/70 text-rose-300'
+                            }`}
+                          >
+                            {count === 0 ? 'Open' : `${count}x`}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+      /* 7-Day Horizontal Schedule Grid */
       <div className="flex-1 flex gap-3 overflow-x-auto p-3.5 items-start">
         {days.map((day) => {
           const dayJobs = filteredByCrew.filter(
@@ -232,6 +321,7 @@ export default function ScheduleCalendarView({
           );
         })}
       </div>
+      )}
     </div>
   );
 }
