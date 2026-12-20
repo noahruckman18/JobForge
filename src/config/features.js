@@ -7,9 +7,9 @@
  */
 export const FEATURES = {
   // Phase 2 Expansion Modules
-  phase2A_materialPO: true,       // Material PO & Supplier Tracking
-  phase2B_subsAndMatrix: true,    // Subcontractors, Compliance & 14-Day Matrix
-  phase2C_webSyncAndCsv: true,    // Web Lead Sync, Reminders & CSV Import
+  phase2A_materialPO: false,       // Material PO & Supplier Tracking
+  phase2B_subsAndMatrix: false,    // Subcontractors, Compliance & 14-Day Matrix
+  phase2C_webSyncAndCsv: false,    // Web Lead Sync, Reminders & CSV Import
 
   // Optional Add-On Packs
   addon_fieldStormPro: false,      // Roof Sketchpad, Insurance Supplement Tracker, Crew View (EN|ES + OSHA)
