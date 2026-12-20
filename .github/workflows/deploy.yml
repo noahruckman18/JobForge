@@ -4,11 +4,8 @@ on:
   push:
     branches:
       - main
-      - phase-1
-      - phase-2
-      - addon-field-storm
-      - addon-office-email
-      - addon-executive-insights
+      - Demo
+      - dev-full-suite
   workflow_dispatch:
 
 permissions:
